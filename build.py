@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw
 
 R = os.path.dirname(os.path.abspath(__file__))
 EXTERNAL = []  # apps not on the shared engine yet: {"name","code","url","blurb","band"}
-ORDER = ["secplus", "netplus", "linuxplus", "cysa", "pentest", "securityx"]
+ORDER = ["secplus", "netplus", "linuxplus", "cysa", "pentest", "securityx", "cissp"]
 
 def rd(p): return open(os.path.join(R, p), encoding="utf-8").read()
 def wr(p, s):
@@ -41,7 +41,7 @@ for ex in exams:
     out = (tpl.replace("{{CRAM}}", rd(f"exams/{i}/cram.html").rstrip())
               .replace("{{RESOURCES}}", rd(f"exams/{i}/resources.html").rstrip())
               .replace("{{SCRIPTS}}", scripts)
-              .replace("{{ORG}}", ex.get("org", "CompTIA")).replace("{{NAME}}", ex["name"]).replace("{{CODE}}", ex["code"]).replace("{{ID}}", i)
+              .replace("{{ORG}}", ex.get("org", "CompTIA")).replace("{{LABS}}", "Labs" if ex.get("noPbq") else "PBQ labs").replace("{{LABSHORT}}", "labs" if ex.get("noPbq") else "PBQs").replace("{{NAME}}", ex["name"]).replace("{{CODE}}", ex["code"]).replace("{{ID}}", i)
               .replace("{{DESC}}", html.escape(ex["desc"])).replace("{{BAND}}", ex["band"]).replace("{{BANDDARK}}", ex["bandDark"]))
     assert "{{" not in out, i
     wr(f"{i}/index.html", out)
@@ -61,8 +61,8 @@ cards += "".join(f'''<a class="ex ext" href="{e["url"]}" target="_blank" rel="no
 names = json.dumps({e["id"]: e["name"] for e in exams})
 picker = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Study desks: CompTIA exam prep</title>
-<meta name="description" content="Free CompTIA study desks for Security+, Network+, Linux+, CySA+, PenTest+ and SecurityX: study timelines, practice exams, PBQ labs and flashcards, from Ash &amp; Anchor Digital.">
+<title>Study desks: certification exam prep</title>
+<meta name="description" content="Free study desks for CompTIA Security+, Network+, Linux+, CySA+, PenTest+, SecurityX and ISC2 CISSP: study timelines, practice exams, PBQ labs and flashcards, from Ash &amp; Anchor Digital.">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/secplus-favicon-32.png"><meta name="theme-color" content="#14171f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
@@ -78,9 +78,9 @@ main{{padding:28px 0 40px}}.grid{{display:grid;grid-template-columns:repeat(auto
 .st{{font-size:14px;color:var(--mute);min-height:1.4em}}.go{{margin-top:auto;padding-top:10px;font-weight:700;color:var(--c)}}@media (prefers-color-scheme:dark){{.go{{color:var(--ink)}}}}
 footer{{border-top:1px solid var(--line);padding:20px 0 32px;font-size:14px;color:var(--mute)}}footer a{{color:inherit}}
 </style></head><body>
-<header><div class="wrap"><h1>Study desks</h1><p>Free CompTIA exam prep: a study timeline built around your exam date, practice exams, performance-based labs and flashcards. Pick your exam.</p><div id="cont"></div></div></header>
+<header><div class="wrap"><h1>Study desks</h1><p>Free certification exam prep: a study timeline built around your exam date, practice exams, hands-on labs and flashcards. Pick your exam.</p><div id="cont"></div></div></header>
 <main><div class="wrap"><div class="grid">{cards}</div></div></main>
-<footer><div class="wrap">A free study resource built by <a href="https://ashandanchordigital.com" target="_blank" rel="noopener">Ash &amp; Anchor Digital</a>, a veteran-owned web design studio in New Braunfels, Texas. Progress saves in your browser, separately for each exam. Not affiliated with or endorsed by CompTIA.</div></footer>
+<footer><div class="wrap">A free study resource built by <a href="https://ashandanchordigital.com" target="_blank" rel="noopener">Ash &amp; Anchor Digital</a>, a veteran-owned web design studio in New Braunfels, Texas. Progress saves in your browser, separately for each exam. Not affiliated with or endorsed by CompTIA or ISC2.</div></footer>
 <script>
 {{const N={names};
 const days=d=>{{const p=String(d||'').split('-').map(Number);if(p.length!==3||!p[0])return null;const t=new Date();return Math.round((Date.UTC(p[0],p[1]-1,p[2])-Date.UTC(t.getFullYear(),t.getMonth(),t.getDate()))/864e5)}};

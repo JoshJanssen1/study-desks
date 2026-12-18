@@ -1,0 +1,29 @@
+{
+ "name": "CISSP Study Desk",
+ "short_name": "CISSP",
+ "description": "Free study app for the ISC2 CISSP exam: tailored study timeline, practice exams, drag-and-drop style drills, flashcards, diagrams and a cram sheet for all 8 domains.",
+ "id": "/cissp/",
+ "start_url": "/cissp/#home",
+ "scope": "/cissp/",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#0f5f6b",
+ "icons": [
+  {
+   "src": "/icons/cissp-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/cissp-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/cissp-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -89,7 +89,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 32px;margin-top:8px;font-
 <div><div class="gauge" id="gauge"><div><strong id="ready">—</strong><span class="mute small">exam readiness</span></div></div>
 <p class="mute small" id="readyNote" style="text-align:center">Answer a few questions to see your readiness.</p><p id="countdown"></p></div>
 <div><h2>Where you stand, by domain</h2><p class="mute small">Your accuracy on practice questions, weighted the way {{CODE}} weights its domains. The red tick marks 80%.</p><div id="domBars"></div>
-<div class="row"><button class="pri" data-act="exam" data-v="focus">Focus 20</button><button class="sec" data-act="exam" data-v="mock">Full timed mock</button><button data-act="go" data-v="labs">PBQ labs</button><button data-act="go" data-v="cram">Cram sheet</button></div></div>
+<div class="row"><button class="pri" data-act="exam" data-v="focus">Focus 20</button><button class="sec" data-act="exam" data-v="mock">Full timed mock</button><button data-act="go" data-v="labs">{{LABS}}</button><button data-act="go" data-v="cram">Cram sheet</button></div></div>
 </div>
 <div class="stats" id="stats"></div>
 <div class="panel" style="margin-top:28px" id="wk"></div>
@@ -160,7 +160,7 @@ select.psel.ok{border:2px solid var(--blue);background:var(--okbg)}select.psel.n
 <section id="v-cram" hidden><div class="wrap">
 <h2>Cram sheet</h2><p class="mute">Read this the night before and again over breakfast. No new material the day before the exam.</p>
 {{CRAM}}
-<div class="row"><button class="pri" data-act="go" data-v="labs">Practice PBQs</button><button class="sec" data-act="exam" data-v="focus">Focus 20</button></div>
+<div class="row"><button class="pri" data-act="go" data-v="labs">Practice {{LABSHORT}}</button><button class="sec" data-act="exam" data-v="focus">Focus 20</button></div>
 </div></section>
 
 <style>

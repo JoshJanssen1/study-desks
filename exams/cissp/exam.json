@@ -1,0 +1,26 @@
+{
+ "id": "cissp",
+ "name": "CISSP",
+ "code": "ISC2",
+ "org": "ISC2",
+ "full": "ISC2 CISSP (2024 exam outline)",
+ "desc": "Free study app for the ISC2 CISSP exam: tailored study timeline, practice exams, drag-and-drop style drills, flashcards, diagrams and a cram sheet for all 8 domains.",
+ "blurb": "All 8 CISSP domains, from risk management to software security, with manager-mindset scenario questions.",
+ "band": "#0f5f6b",
+ "bandDark": "#062a30",
+ "mockN": 150,
+ "mockMin": 180,
+ "minPerQ": 1.2,
+ "startAdvice": "Start with the ethics and risk diagrams: Security and Risk Management is the largest domain at 16%, and the manager mindset it teaches applies across the whole exam.",
+ "scripts": [
+  "data.js",
+  "questions.js",
+  "questions3.js"
+ ],
+ "pass": 700,
+ "scale": [
+  0,
+  1000
+ ],
+ "noPbq": true
+}
