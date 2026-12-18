@@ -13,7 +13,9 @@
  "startAdvice": "Read the Incident response lifecycle and Cyber Kill Chain diagrams: they come up across every domain.",
  "scripts": [
   "data.js",
-  "questions.js"
+  "questions.js",
+  "questions3.js",
+  "labs2.js"
  ],
  "pass": 750
 }

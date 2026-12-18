@@ -148,7 +148,16 @@ const L=[
 ["https://masteryexamprep-com.pages.dev/exams/comptia/cs0-004/free-practice-exam/","Mastery Exam Prep full-length exam","A free 85-question CS0-004 practice exam across all domains, with explanations.","Practice tests","Free"],
 ["https://flashgenius.net/sample-tests/cysa-cs0-004","FlashGenius domain tests","Free per-domain practice (Security Operations, Vulnerability Management and more) plus a 10-question quick start. No signup.","Practice tests","Free"],
 ["https://trainingcamp.com/cysa-plus-practice-test/","Training Camp practice test","Free 25- or 50-question CS0-004 test with explanations for every choice. Asks for your name and phone first.","Practice tests","Free"],
-["https://www.certcrush.app/courses/comptia-cysa-cs0-004","CertCrush sample","Free sample questions and timed practice matched to CS0-004; full access is paid.","Practice tests","Free sample"]
+["https://www.certcrush.app/courses/comptia-cysa-cs0-004","CertCrush sample","Free sample questions and timed practice matched to CS0-004; full access is paid.","Practice tests","Free sample"],
+["https://www.udemy.com/course/comptia-cysa-003/","Dion Training CySA+ course (Udemy)","Jason Dion's video course, updated for CS0-004 and mapped to all four domains. Watch for Udemy sales.","Video courses","Paid"],
+["https://www.udemy.com/course/comptia-cybersecurity-analyst-csa-the-total-course/","Total Seminars CySA+ course (Udemy)","Short, focused episodes that call out key CS0-004 terms and scenarios.","Video courses","Paid"],
+["https://www.cbtnuggets.com/it-training/comptia/comptia-cybersecurity-analyst-cysa-cs0-004","CBT Nuggets CySA+ CS0-004","About 20 hours of video on detection, vulnerability management and incident response. Subscription.","Video courses","Paid"],
+["https://www.barnesandnoble.com/w/comptia-cysa-study-guide-mike-chapple/1150063133","Sybex CySA+ Study Guide, 4th ed.","Chapple and Seidl's CS0-004 guide, with online test bank and flashcards included.","Books","Paid"],
+["https://www.thriftbooks.com/w/comptia-cysa-practice-tests-exam-cs0-004_mike-chapple_david-seidl/58555216/","Sybex CySA+ Practice Tests, 4th ed.","Questions by domain plus two full practice exams with explanations.","Books","Paid"],
+["https://cyberdefenders.org/blue-team-labs","CyberDefenders","Browser-based blue team labs: DFIR, threat hunting, malware and network forensics. Many free.","Hands-on labs","Free and paid"],
+["https://blueteamlabs.online/","Blue Team Labs Online","Investigation challenges in log analysis, memory forensics and phishing. Free tier available.","Hands-on labs","Free and paid"],
+["https://tryhackme.com/path/outline/soclevel1","TryHackMe SOC Level 1","Guided path through SIEM, triage, phishing analysis and incident response. Best place for beginners.","Hands-on labs","Free and paid"],
+["https://www.hackthebox.com/hacker/blue-team-labs-for-dfir","Hack The Box Sherlocks","Realistic incident investigations such as PsExec lateral movement and ransomware.","Hands-on labs","Free and paid"]
 ];
-const LCAT=["Official CompTIA","Practice tests"];
+const LCAT=["Official CompTIA","Video courses","Practice tests","Books","Hands-on labs"];
 

@@ -13,7 +13,9 @@
  "startAdvice": "Read the OSI model and subnetting cheat sheet diagrams, then try the Subnet a Network lab: subnetting shows up across the whole exam.",
  "scripts": [
   "data.js",
-  "questions.js"
+  "questions.js",
+  "questions3.js",
+  "labs2.js"
  ],
  "pass": 720
 }

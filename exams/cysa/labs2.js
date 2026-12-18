@@ -1,0 +1,38 @@
+// Interactive PBQ labs for CySA+: flag suspicious log lines (logs), containment firewall rules (fw), place SOC tools (place).
+P.push(
+{id:"lg-win",d:"ops",t:"Find the bad lines: Windows security events",type:"logs",
+ p:"These events come from a file server over 20 minutes. Select every line that points to an attack in progress, then check your answer.",
+ lines:[
+  ['08:01 4624 Logon type 2  user=jlee  workstation=FS01 (console)',false,"An ordinary interactive logon at the console."],
+  ['08:03 4625 Logon failed  user=administrator  src=10.0.8.44  (x37 in 2 min)',true,"Dozens of failures for the admin account from one host: brute force."],
+  ['08:05 4624 Logon type 3  user=svc_backup  src=10.0.2.10',false,"The backup service account connecting over the network as it does every morning."],
+  ['08:09 4624 Logon type 3  user=administrator  src=10.0.8.44',true,"A success right after the burst of failures from the same source: the guess worked."],
+  ['08:10 7045 Service installed  name=xKq9Tz  path=C:\\Windows\\Temp\\xKq9Tz.exe',true,"A random service name running from Temp is typical of PsExec-style remote execution."],
+  ['08:12 4688 Process  vssadmin.exe delete shadows /all /quiet',true,"Deleting shadow copies is a common step right before ransomware encrypts files."],
+  ['08:14 4688 Process  C:\\Program Files\\Backup\\agent.exe --nightly',false,"The installed backup agent running its normal job."],
+  ['08:15 1102 The audit log was cleared  user=administrator',true,"Clearing the Security log is anti-forensics."],
+  ['08:18 4634 Logoff  user=jlee',false,"A normal logoff."]],
+ e:"Read the story in order: password guessing, a successful logon from the same IP, a random service from Temp, shadow copies deleted, then the log cleared. Normal service accounts and console logons are background noise."},
+{id:"lg-net",d:"ops",t:"Find the bad lines: DNS and proxy logs",type:"logs",
+ p:"These lines come from the DNS resolver and web proxy for one workstation (10.0.4.27). Select every line that suggests command and control or exfiltration.",
+ lines:[
+  ['dns  10.0.4.27  A  outlook.office365.com',false,"Normal Microsoft 365 traffic."],
+  ['dns  10.0.4.27  TXT  aGVsbG8gd29ybGQgZnJvbSBob3N0.x7.cdn-sync-update.net',true,"A long base64-looking label in a TXT lookup is a sign of DNS tunneling."],
+  ['dns  10.0.4.27  TXT  c2Vjb25kIGNodW5rIG9mIGRhdGE.x7.cdn-sync-update.net',true,"The same pattern again: data split into encoded chunks."],
+  ['proxy  10.0.4.27  GET https://www.google.com/search?q=quarterly+report  200',false,"A normal search."],
+  ['proxy  10.0.4.27  POST https://203.0.113.50/upload  bytes_out=2.1 GB  02:14',true,"A huge upload to a bare IP in the middle of the night looks like exfiltration."],
+  ['proxy  10.0.4.27  GET https://198.51.100.7/beacon  every 300 s  bytes_out=212',true,"Small, identical requests at fixed intervals are C2 beaconing."],
+  ['proxy  10.0.4.27  GET https://windowsupdate.microsoft.com/  200',false,"Windows Update traffic."],
+  ['dns  10.0.4.27  A  intranet.corp.local',false,"Internal site lookup."]],
+ e:"Look for encoded or very long DNS labels, traffic to raw IP addresses, regular timing and unusually large outbound volumes. Normal SaaS, search and update traffic is expected."},
+{id:"fw-contain",d:"ir",t:"Containment rules: infected workstation",type:"fw",
+ p:"Workstation 10.0.4.27 is beaconing to a C2 server at 198.51.100.7. Build firewall rules, processed top to bottom, that contain it while the team investigates: block the C2 server for everyone, let the EDR console (10.0.1.20) keep managing the workstation over HTTPS, then cut the workstation off from everything else.",
+ cols:[{n:"Action",o:["ALLOW","DENY"]},{n:"Protocol",o:["TCP","UDP","ANY"]},{n:"Source",o:["ANY","10.0.4.27","10.0.1.20"]},{n:"Destination",o:["ANY","10.0.4.27","10.0.1.20","198.51.100.7"]},{n:"Port",o:["ANY","22","443","445"]}],
+ rules:[{l:"Rule 1: no one reaches the C2 server",a:[1,2,0,3,0]},{l:"Rule 2: EDR console manages the workstation",a:[0,0,2,1,2]},{l:"Rule 3: workstation sends nothing anywhere else",a:[1,2,1,0,0]},{l:"Rule 4: nothing else reaches the workstation",a:[1,2,0,1,0]}],
+ e:"Block the C2 address first so any other infected host is cut off too. The EDR allow rule must come before the isolation denies, or the team loses its remote tools. Then deny all traffic from and to the infected host. This contains the threat while keeping memory and disk evidence intact."},
+{id:"pl-soc",d:"ops",t:"Place the tools: SOC architecture",type:"place",
+ p:"Match each lettered job in this security operations setup to the best tool. Each tool is used once at most.",
+ opts:["SIEM","SOAR","EDR","Network IDS (Zeek or Suricata)","Threat intelligence platform","Vulnerability scanner","Sandbox","DNS sinkhole","Packet capture (full PCAP)"],
+ zones:[{n:"Endpoints",s:[{l:"A. Records process, file and network activity on each laptop and can isolate a host",a:2}]},{n:"Network",s:[{l:"B. Watches a copy of traffic at the core switch and logs protocols and alerts",a:3},{l:"C. Keeps full packet contents for deep investigation",a:8},{l:"D. Answers lookups for known-bad domains with a safe address",a:7}]},{n:"SOC platform",s:[{l:"E. Collects and correlates logs from every source",a:0},{l:"F. Runs playbooks that enrich alerts and isolate hosts automatically",a:1},{l:"G. Stores and scores indicators from feeds and partners",a:4}]},{n:"Analysis and hygiene",s:[{l:"H. Detonates suspicious attachments safely",a:6},{l:"I. Finds missing patches and misconfigurations on a schedule",a:5}]}],
+ e:"EDR covers endpoints and can isolate them. A network IDS and full PCAP cover the wire, and a DNS sinkhole neutralizes known-bad domains. The SIEM correlates, SOAR automates and the TIP manages indicators. A sandbox handles malware detonation, and the scanner drives vulnerability management."}
+);

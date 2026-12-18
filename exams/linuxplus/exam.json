@@ -13,7 +13,9 @@
  "startAdvice": "Start with the permissions and systemd diagrams, then run the SSH key and LVM labs: they cover skills used across every domain.",
  "scripts": [
   "data.js",
-  "questions.js"
+  "questions.js",
+  "questions3.js",
+  "labs2.js"
  ],
  "pass": 720
 }
