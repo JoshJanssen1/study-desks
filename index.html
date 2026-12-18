@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Security+ study desk</title>
 <meta name="description" content="Free study app for the CompTIA Security+ SY0-801 exam: tailored study timeline, practice exams, PBQ labs, flashcards, diagrams and a cram sheet.">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#8a121c">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Security+">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
 <style>
@@ -86,6 +92,7 @@ footer{border-top:1px solid var(--line);padding:24px 0 32px;margin-top:8px;font-
 <div id="phases"></div><div id="plan"></div></div>
 <div class="cols"><div class="panel"><h3>What to study next</h3><ol class="advice" id="advice"></ol></div>
 <div class="panel"><h3>Recent scores</h3><div class="hist" id="hist"></div></div></div>
+<div class="panel" style="margin-top:20px" id="install" hidden><h3>Install the app</h3><p class="mute small" style="margin-top:0" id="instTxt"></p><div class="row" id="instBtns"></div></div>
 <div class="panel" style="margin-top:20px" id="backup"><h3>Back up your progress</h3><p class="mute small" style="margin-top:0">Your progress is saved only in this browser. Save a backup to move it to another phone or computer, or to keep it safe if you clear your browser.</p>
 <div class="row"><button class="pri" data-act="bkdl">Download backup file</button><button data-act="bkcode">Copy backup code</button><button data-act="bkfile">Restore from file</button><button data-act="bkpaste">Paste a backup code</button></div>
 <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden>
@@ -200,5 +207,6 @@ svg text{fill:var(--ink);font-family:Literata,Georgia,serif}
 <script src="questions.js"></script>
 <script src="questions2.js"></script>
 <script src="app.js"></script>
+<script src="pwa.js"></script>
 </body>
 </html>

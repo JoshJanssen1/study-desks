@@ -7,7 +7,7 @@ const fmt=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60)
 
 // ---------- state ----------
 const KEY='secplus-desk-v1',EKEY='secplus-desk-exam';
-const blank=()=>({updated:0,box:{},qs:{},exams:[],pbq:{},plan:{},examDate:"",perWeek:6,mins:60});
+const blank=()=>({updated:0,box:{},qs:{},qr:{},exams:[],pbq:{},plan:{},examDate:"",perWeek:6,mins:60});
 let S=blank();
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&typeof r==='object')S=Object.assign(blank(),r)}catch(e){}
 function save(){S.updated=Date.now();if(S.exams.length>60)S.exams=S.exams.slice(-60);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -17,6 +17,17 @@ function save(){S.updated=Date.now();if(S.exams.length>60)S.exams=S.exams.slice(
 function domStats(){const o={};for(const k in D)o[k]={c:0,n:0};Q.forEach((q,i)=>{const s=S.qs[i];if(s){o[q.d].c+=s.c;o[q.d].n+=s.n}});return o}
 function readiness(){const o=domStats();let w=0,t=0;for(const k in D)if(o[k].n){w+=D[k].w;t+=D[k].w*o[k].c/o[k].n}return w?Math.round(100*t/w):null}
 const missed=()=>Q.map((q,i)=>i).filter(i=>S.qs[i]&&S.qs[i].last===0);
+// ---------- spaced review: a missed question comes back after 1, 3, 7 and 14 days; four right in a row retires it ----------
+const RV=[0,1,3,7,14];
+const tKey=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const plusDays=n=>{const t=new Date();const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function rvInit(){if(!S.qr||typeof S.qr!=='object')S.qr={};missed().forEach(i=>{if(!S.qr[i])S.qr[i]={b:1,due:tKey()}})}
+const due=()=>{rvInit();const t=tKey();return Object.keys(S.qr).map(Number).filter(i=>Q[i]&&S.qr[i].due<=t)};
+const inReview=()=>Object.keys(S.qr||{}).length;
+function rvMark(i,ok){if(!S.qr)S.qr={};const r=S.qr[i];
+ if(!ok){S.qr[i]={b:1,due:plusDays(RV[1])};return}
+ if(!r)return;if(r.due>tKey())return; // answered early in a drill: keep its schedule
+ const b=r.b+1;if(b>=RV.length){delete S.qr[i];return}S.qr[i]={b,due:plusDays(RV[b])}}
 const mastered=()=>C.filter(c=>(S.box[c.id]||0)>=4).length;
 const dgFor=k=>DG.filter(g=>g.d===k).slice(0,2).map(g=>g.t).join(' and ');
 
@@ -34,7 +45,7 @@ function advice(res){
  if(untried.length&&!res)out.push(`You haven’t practiced ${untried.map(k=>D[k].n).join(', ')} much yet. Run a drill so your readiness reflects the whole exam.`);
  if(res&&res.mode==='mock'){const per=res.secs/res.n/60;out.push(per>1.0?`You averaged ${per.toFixed(1)} minutes per question, over the 1-minute budget. Answer the quick ones fast, flag the hard ones and come back.`:`Pacing was fine at ${per.toFixed(1)} minutes per question. Keep the last 10 minutes for flagged questions and PBQs.`)}
  if(!res){const lo=P.filter(p=>!S.pbq[p.id]||S.pbq[p.id].best<100).length;if(lo)out.push(`${lo} of ${P.length} PBQ labs aren’t at 100% yet. PBQs eat the most time on the real exam, so make the format automatic.`)}
- const m=missed().length;if(m)out.push(`${m} question${m>1?'s':''} you got wrong last time ${m>1?'are':'is'} waiting in Missed review. Redo them until you get them right twice in a row.`);
+ const dn=due().length;if(dn)out.push(`${dn} question${dn>1?'s are':' is'} due for spaced review today. Clearing them takes a few minutes and locks in what you missed.`);
  const mm=mastered();if(mm<C.length*.6)out.push(`${mm} of ${C.length} flashcards mastered. Fifteen minutes a day beats one long cram session.`);
  if(!res&&!S.exams.some(e=>e.mode==='mock')&&tried.length&&readiness()>=75)out.push('Your drill scores are high enough for a full timed mock. Sit it in one go to test your pacing.');
  out.push('Read every question for words like FIRST, BEST and MOST. Security+ often has several true answers and one best one.');
@@ -48,12 +59,12 @@ function home(){
  $('#readyNote').textContent=r==null?'Answer a few questions to see your readiness.':r>=81?'On track: weighted accuracy is at a passing level by our estimate.':'Below the ~81% that roughly maps to a 750. Keep drilling your weakest domain.';
  $('#domBars').innerHTML=Object.keys(D).map(k=>{const p=pct(o[k].c,o[k].n);return `<div class="db"><div class="dbh"><span>${D[k].n}</span><span>${p==null?'not started':p+'% of '+o[k].n}  ·  ${D[k].w}% of exam</span></div><div class="track"><i style="width:${p||0}%"></i><b style="left:80%"></b></div></div>`}).join('');
  const ans=Object.values(S.qs).reduce((a,s)=>a+s.n,0);
- $('#stats').innerHTML=[[ans,'answers logged'],[S.exams.length,'tests taken'],[mastered()+'/'+C.length,'cards mastered'],[missed().length,'to review']].map(([a,b])=>`<div><strong>${a}</strong><span class="mute small">${b}</span></div>`).join('');
+ $('#stats').innerHTML=[[ans,'answers logged'],[S.exams.length,'tests taken'],[mastered()+'/'+C.length,'cards mastered'],[due().length,'due for review']].map(([a,b])=>`<div><strong>${a}</strong><span class="mute small">${b}</span></div>`).join('');
  $('#advice').innerHTML=advice().map(a=>`<li>${a}</li>`).join('');planView();
  const h=S.exams.slice(-8).reverse();
  $('#hist').innerHTML=h.length?h.map(e=>{const p=pct(e.c,e.n);return `<div><span>${esc(e.name||modeName(e.mode,e.dom))} <span class="mute">· ${new Date(e.t).toLocaleDateString()}</span><div class="track" style="margin-top:4px"><i style="width:${p}%;background:${p>=80?'var(--blue)':'var(--red)'}"></i></div></span><strong>${p}%</strong></div>`}).join(''):'<p class="mute">No tests yet. Your scores will show here.</p>';
 }
-const modeName=(m,d)=>({quick:'Quick 10',focus:'Focus 20',mock:'Full mock',missed:'Missed review',ext:'Outside test'}[m]||(D[d]?D[d].n+' drill':'Drill'));
+const modeName=(m,d)=>({quick:'Quick 10',focus:'Focus 20',mock:'Full mock',missed:'Missed review',review:'Spaced review',ext:'Outside test'}[m]||(D[d]?D[d].n+' drill':'Drill'));
 
 // ---------- tailored timeline ----------
 const today0=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
@@ -97,7 +108,7 @@ function planView(){const dl=daysLeft(),cd=$('#countdown'),el=$('#plan'),ph=$('#
  ph.innerHTML=`<div class="phase">${ps.map(p=>{const n=p.from-p.to+1;return `<div style="--n:${n}" class="${p===cur?'on':p.from<dl&&p.to>dl?'':p.from>dl?'':p.to>dl?'done':''}"><b>${p.n}</b>${n} day${n>1?'s':''}</div>`}).join('')}</div><p class="mute small">${dl<14?'Short runway: the plan leans on practice questions and mocks over reading.':'Learn domain by domain (weakest first), then practice, then timed mocks, then review.'}</p>`;
  const show=rows.slice(0,Math.min(rows.length,14));let h='';
  for(const r of show){const key=ymd(r.d);
-  h+=`<div class="pday${r.i===0?' today':''}"><h4>${r.i===0?'Today · ':''}${r.k===0?'Exam day · ':''}${r.d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})} <span class="tag">${r.p.n}</span></h4>${r.on?tasks(r.k,dl,r.p,r.idx,order).map((t,j)=>{const id=key+':'+j;return `<div class="ptask"><label><input type="checkbox" data-act="ptick" data-v="${id}" ${S.plan[id]?'checked':''}><span>${t[0]}</span></label>${t[1]?`<button data-act="${t[1]}" data-v="${t[2]||''}" ${t[3]?`data-d="${t[3]}"`:''}>Go</button>`:''}</div>`}).join(''):'<p class="mute small" style="margin:0">Rest day. A 10-minute flashcard session is optional.</p>'}</div>`}
+  h+=`<div class="pday${r.i===0?' today':''}"><h4>${r.i===0?'Today · ':''}${r.k===0?'Exam day · ':''}${r.d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})} <span class="tag">${r.p.n}</span></h4>${r.on?((r.i===0&&due().length&&r.k>0)?[[`Spaced review: ${due().length} question${due().length>1?'s':''} due`,"exam","review"]]:[]).concat(tasks(r.k,dl,r.p,r.idx,order)).map((t,j)=>{const id=key+':'+j;return `<div class="ptask"><label><input type="checkbox" data-act="ptick" data-v="${id}" ${S.plan[id]?'checked':''}><span>${t[0]}</span></label>${t[1]?`<button data-act="${t[1]}" data-v="${t[2]||''}" ${t[3]?`data-d="${t[3]}"`:''}>Go</button>`:''}</div>`}).join(''):'<p class="mute small" style="margin:0">Rest day. A 10-minute flashcard session is optional.</p>'}</div>`}
  if(rows.length>show.length)h+=`<p class="mute small">Showing the next two weeks. Later days fill in as you go and adjust to your scores.</p>`;
  el.innerHTML=h+`<p class="mute small">Study days follow your weakest domains right now, starting with ${D[order[0]].n}, then ${D[order[1]].n}.</p>`}
 
@@ -138,12 +149,12 @@ if(E&&(!E.items||!E.items.every(it=>Q[it.i])))E=null;
 const saveE=()=>{try{E?localStorage.setItem(EKEY,JSON.stringify(E)):localStorage.removeItem(EKEY)}catch(e){}};
 const MOCKN=Math.min(90,Q.length);
 function newExam(mode,dom){let ids=Q.map((q,i)=>i);
- if(mode==='quick')ids=shuf(ids).slice(0,10);else if(mode==='drill')ids=shuf(ids.filter(i=>Q[i].d===dom)).slice(0,15);else if(mode==='missed')ids=shuf(missed()).slice(0,20);
+ if(mode==='quick')ids=shuf(ids).slice(0,10);else if(mode==='drill')ids=shuf(ids.filter(i=>Q[i].d===dom)).slice(0,15);else if(mode==='missed')ids=shuf(missed()).slice(0,20);else if(mode==='review')ids=shuf(due()).slice(0,20);
  else if(mode==='focus'){const o=domStats(),da=k=>o[k].n?o[k].c/o[k].n:.6;ids=ids.map(i=>{const s=S.qs[i];return[i,(s?(s.last===0?3:0)+2*(1-s.c/s.n):1.5)+2*(1-da(Q[i].d))+Math.random()]}).sort((a,b)=>b[1]-a[1]).slice(0,20).map(x=>x[0])}else ids=shuf(ids).slice(0,MOCKN);
  if(!ids.length)return;
  E={mode,dom:dom||null,items:ids.map(i=>({i,o:shuf(Q[i].c.map((_,k)=>k)),p:null,f:false})),pos:0,start:Date.now(),lim:mode==='mock'?ids.length*60:0,done:false};
  saveE();exDraw();scrollTo(0,0)}
-function record(i,ok){const s=S.qs[i]||{n:0,c:0};s.n++;s.c+=ok?1:0;s.last=ok?1:0;S.qs[i]=s}
+function record(i,ok){const s=S.qs[i]||{n:0,c:0};s.n++;s.c+=ok?1:0;s.last=ok?1:0;S.qs[i]=s;rvMark(i,ok)}
 function finish(){if(!E||E.done)return;const mock=E.mode==='mock';
  if(mock)E.items.forEach(it=>record(it.i,it.p!=null&&it.o[it.p]===Q[it.i].a));
  const its=mock?E.items:E.items.filter(it=>it.p!=null);
@@ -160,6 +171,7 @@ function exDraw(){const m=$('#exMain');
   <div class="panel"><h3>PBQ labs</h3><p>${P.length} performance-based tasks: ordering, matching, classifying. ${Object.keys(S.pbq).length} tried so far.</p><button class="sec" data-act="go" data-v="labs">Open labs</button></div>
   <div class="panel"><h3>Quick 10</h3><p>Ten random questions, instant feedback.</p><button class="pri" data-act="exam" data-v="quick">Start</button></div>
   <div class="panel"><h3>Domain drill</h3><p>Fifteen questions from one domain.</p><select id="drillDom" aria-label="Domain">${Object.keys(D).map(k=>`<option value="${k}">${D[k].n}</option>`).join('')}</select><button class="sec" data-act="drill">Start drill</button></div>
+  <div class="panel"><h3>Spaced review</h3><p>${(()=>{const n=due().length,t=inReview();return n?n+" question"+(n>1?"s":"")+" due today. Missed questions come back after 1, 3, 7 and 14 days until you know them.":t?"Nothing due today. "+t+" question"+(t>1?"s":"")+" scheduled for later.":"Questions you miss come back here on a schedule: 1, 3, 7 and 14 days later."})()}</p><button class="pri" data-act="exam" data-v="review" ${due().length?"":"disabled"}>Start review</button></div>
   <div class="panel"><h3>Missed review</h3><p>${ms?ms+' question'+(ms>1?'s':'')+' you got wrong last time.':'Nothing to review yet.'}</p><button data-act="exam" data-v="missed" ${ms?'':'disabled'}>Review</button></div>
   <div class="panel"><h3>Full timed mock</h3><p>${MOCKN} questions in ${MOCKN} minutes, with a flag-and-return navigator.</p><button class="pri" data-act="exam" data-v="mock">Start mock</button></div></div>
   <h3>History</h3>${S.exams.length?`<div class="scroll"><table class="htable"><thead><tr><th>Date</th><th>Test</th><th>Score</th><th>Time</th></tr></thead><tbody>${S.exams.slice().reverse().map(e=>`<tr><td>${new Date(e.t).toLocaleDateString()}</td><td>${esc(e.name||modeName(e.mode,e.dom))}</td><td><b>${pct(e.c,e.n)}%</b>${e.mode==='ext'?'':` <span class="mute">(${e.c}/${e.n})</span>`}</td><td>${e.secs?fmt(e.secs):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">No tests yet.</p>'}`;return}
