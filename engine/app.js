@@ -6,7 +6,7 @@ const pct=(c,n)=>n?Math.round(100*c/n):null;
 const fmt=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')};
 
 // ---------- state ----------
-const KEY='secplus-desk-v1',EKEY='secplus-desk-exam';
+const KEY=EX.id+'-desk-v1',EKEY=EX.id+'-desk-exam';try{localStorage.setItem('desk-last',EX.id)}catch(e){}
 const blank=()=>({updated:0,box:{},qs:{},qr:{},act:{},best:0,exams:[],pbq:{},plan:{},examDate:"",perWeek:6,mins:60,studyAt:"19:00"});
 let S=blank();
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&typeof r==='object')S=Object.assign(blank(),r)}catch(e){}
@@ -36,19 +36,19 @@ function advice(res){
  const o=res?Object.fromEntries(Object.keys(D).map(k=>[k,{c:res.dom[k][0],n:res.dom[k][1]}])):domStats();
  const min=res?2:5;
  const tried=Object.keys(D).filter(k=>o[k].n>=min).sort((a,b)=>o[a].c/o[a].n-o[b].c/o[b].n);
- if(!tried.length&&!res)return[S.examDate?"Take a Quick 10 to set a baseline. Your timeline adapts to your weakest domains as you answer.":"Set your exam date below to get a tailored study timeline.","Take a Quick 10 to set a baseline. It takes about 10 minutes.","Read the Control categories × types and AI threats diagrams: both are heavily tested on SY0-801."];
+ if(!tried.length&&!res)return[S.examDate?"Take a Quick 10 to set a baseline. Your timeline adapts to your weakest domains as you answer.":"Set your exam date below to get a tailored study timeline.","Take a Quick 10 to set a baseline. It takes about 10 minutes.",EX.startAdvice];
  if(tried.length){const w=tried[0],wp=pct(o[w].c,o[w].n);
   if(wp<80)out.push(`<b>${D[w].n}</b> is your weakest area at ${wp}%, and it’s ${D[w].w}% of the exam. Study the ${dgFor(w)||'related'} diagram${dgFor(w).includes(' and ')?'s':''}, then run a ${D[w].n} drill.`);
   else out.push(`Every domain you’ve practiced is at 80% or better. Shift to timed full mocks to build pacing.`);
   if(tried.length>1){const s=tried[1],sp=pct(o[s].c,o[s].n);if(sp<75)out.push(`${D[s].n} is also below 75% (${sp}%). Drill it after your weakest domain.`)}}
  const untried=Object.keys(D).filter(k=>o[k].n<min);
  if(untried.length&&!res)out.push(`You haven’t practiced ${untried.map(k=>D[k].n).join(', ')} much yet. Run a drill so your readiness reflects the whole exam.`);
- if(res&&res.mode==='mock'){const per=res.secs/res.n/60;out.push(per>1.0?`You averaged ${per.toFixed(1)} minutes per question, over the 1-minute budget. Answer the quick ones fast, flag the hard ones and come back.`:`Pacing was fine at ${per.toFixed(1)} minutes per question. Keep the last 10 minutes for flagged questions and PBQs.`)}
+ if(res&&res.mode==='mock'){const per=res.secs/res.n/60;out.push(per>EX.minPerQ?`You averaged ${per.toFixed(1)} minutes per question, over the ${EX.minPerQ}-minute budget. Answer the quick ones fast, flag the hard ones and come back.`:`Pacing was fine at ${per.toFixed(1)} minutes per question. Keep the last 10 minutes for flagged questions and PBQs.`)}
  if(!res){const lo=P.filter(p=>!S.pbq[p.id]||S.pbq[p.id].best<100).length;if(lo)out.push(`${lo} of ${P.length} PBQ labs aren’t at 100% yet. PBQs eat the most time on the real exam, so make the format automatic.`)}
  const dn=due().length;if(dn)out.push(`${dn} question${dn>1?'s are':' is'} due for spaced review today. Clearing them takes a few minutes and locks in what you missed.`);
  const mm=mastered();if(mm<C.length*.6)out.push(`${mm} of ${C.length} flashcards mastered. Fifteen minutes a day beats one long cram session.`);
  if(!res&&!S.exams.some(e=>e.mode==='mock')&&tried.length&&readiness()>=75)out.push('Your drill scores are high enough for a full timed mock. Sit it in one go to test your pacing.');
- out.push('Read every question for words like FIRST, BEST and MOST. Security+ often has several true answers and one best one.');
+ out.push(`Read every question for words like FIRST, BEST and MOST. ${EX.name} often has several true answers and one best one.`);
  return out.slice(0,5);
 }
 
@@ -115,17 +115,17 @@ function icsEsc(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').re
 function icsFold(l){const o=[];while(l.length>73){o.push(l.slice(0,73));l=' '+l.slice(73)}o.push(l);return o.join('\r\n')}
 function icsText(){const dl=daysLeft();if(dl==null||dl<0)return null;const ps=phasesFor(dl),order=weakOrder(),t0=today0();
  const [hh,mm]=String(S.studyAt||'19:00').split(':').map(Number),m=+S.mins||60;const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
- const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ash & Anchor Digital//Security+ Study Desk//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Security+ study plan'];
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ash & Anchor Digital//'+EX.name+' Study Desk//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+EX.name+' study plan'];
  const idxIn={};const url=location.origin+'/';
  for(let i=0;i<=Math.min(dl,180);i++){const k=dl-i,d=addD(t0,i),p=phaseOf(k,ps),on=isStudyDay(d,k);const day=ymd(d).replace(/-/g,'');
-  if(k===0){L.push('BEGIN:VEVENT','UID:secplus-exam-'+day+'@ashandanchordigital.com','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+day,'DTEND;VALUE=DATE:'+ymd(addD(d,1)).replace(/-/g,''),icsFold('SUMMARY:Security+ exam day'),icsFold('DESCRIPTION:'+icsEsc('Bring a valid photo ID and arrive early. Skim the cram sheet over breakfast.\n'+url+'#cram')),'END:VEVENT');continue}
+  if(k===0){L.push('BEGIN:VEVENT','UID:'+EX.id+'-exam-'+day+'@ashandanchordigital.com','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+day,'DTEND;VALUE=DATE:'+ymd(addD(d,1)).replace(/-/g,''),icsFold('SUMMARY:'+EX.name+' exam day'),icsFold('DESCRIPTION:'+icsEsc('Bring a valid photo ID and arrive early. Skim the cram sheet over breakfast.\n'+url+'#cram')),'END:VEVENT');continue}
   if(!on)continue;idxIn[p.k]=(idxIn[p.k]||0)+1;const ts=tasks(k,dl,p,idxIn[p.k]-1,order);
   const st=new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh||0,mm||0),en=new Date(st.getTime()+m*60000);
   const f=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')+'T'+String(x.getHours()).padStart(2,'0')+String(x.getMinutes()).padStart(2,'0')+'00';
-  L.push('BEGIN:VEVENT','UID:secplus-'+day+'@ashandanchordigital.com','DTSTAMP:'+stamp,'DTSTART:'+f(st),'DTEND:'+f(en),icsFold('SUMMARY:'+icsEsc('Security+ study: '+p.n)),icsFold('DESCRIPTION:'+icsEsc(ts.map(x=>'- '+x[0]).join('\n')+'\n\nOpen the study desk: '+url)),icsFold('URL:'+url),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Security+ study time','TRIGGER:-PT15M','END:VALARM','END:VEVENT')}
+  L.push('BEGIN:VEVENT','UID:'+EX.id+'-'+day+'@ashandanchordigital.com','DTSTAMP:'+stamp,'DTSTART:'+f(st),'DTEND:'+f(en),icsFold('SUMMARY:'+icsEsc(EX.name+' study: '+p.n)),icsFold('DESCRIPTION:'+icsEsc(ts.map(x=>'- '+x[0]).join('\n')+'\n\nOpen the study desk: '+url)),icsFold('URL:'+url),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+EX.name+' study time','TRIGGER:-PT15M','END:VALARM','END:VEVENT')}
  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
 function icsDownload(){const t=icsText();const msg=$('#icsMsg');if(!t){if(msg)msg.textContent='Set your exam date first.';return}
- const u=URL.createObjectURL(new Blob([t],{type:'text/calendar'})),l=document.createElement('a');l.href=u;l.download='security-plus-study-plan.ics';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+ const u=URL.createObjectURL(new Blob([t],{type:'text/calendar'})),l=document.createElement('a');l.href=u;l.download=EX.id+'-study-plan.ics';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
  if(msg)msg.textContent='Calendar file downloaded. Open it to add your study sessions (with a 15-minute reminder) to your calendar. The plan follows your weakest domains today, so export again after a week or two to refresh it.'}
 
 function planView(){const dl=daysLeft(),cd=$('#countdown'),el=$('#plan'),ph=$('#phases');
@@ -182,12 +182,12 @@ $('#logf').addEventListener('submit',e=>{e.preventDefault();const n=$('#logName'
 let E=null;try{E=JSON.parse(localStorage.getItem(EKEY))}catch(e){}
 if(E&&(!E.items||!E.items.every(it=>Q[it.i])))E=null;
 const saveE=()=>{try{E?localStorage.setItem(EKEY,JSON.stringify(E)):localStorage.removeItem(EKEY)}catch(e){}};
-const MOCKN=Math.min(90,Q.length);
+const MOCKN=Math.min(EX.mockN,Q.length),MOCKMIN=Math.round(EX.mockMin*MOCKN/EX.mockN);
 function newExam(mode,dom){let ids=Q.map((q,i)=>i);
  if(mode==='quick')ids=shuf(ids).slice(0,10);else if(mode==='drill')ids=shuf(ids.filter(i=>Q[i].d===dom)).slice(0,15);else if(mode==='missed')ids=shuf(missed()).slice(0,20);else if(mode==='review')ids=shuf(due()).slice(0,20);
  else if(mode==='focus'){const o=domStats(),da=k=>o[k].n?o[k].c/o[k].n:.6;ids=ids.map(i=>{const s=S.qs[i];return[i,(s?(s.last===0?3:0)+2*(1-s.c/s.n):1.5)+2*(1-da(Q[i].d))+Math.random()]}).sort((a,b)=>b[1]-a[1]).slice(0,20).map(x=>x[0])}else ids=shuf(ids).slice(0,MOCKN);
  if(!ids.length)return;
- E={mode,dom:dom||null,items:ids.map(i=>({i,o:shuf(Q[i].c.map((_,k)=>k)),p:null,f:false})),pos:0,start:Date.now(),lim:mode==='mock'?ids.length*60:0,done:false};
+ E={mode,dom:dom||null,items:ids.map(i=>({i,o:shuf(Q[i].c.map((_,k)=>k)),p:null,f:false})),pos:0,start:Date.now(),lim:mode==='mock'?Math.round(EX.mockMin*ids.length/EX.mockN)*60:0,done:false};
  saveE();exDraw();scrollTo(0,0)}
 function record(i,ok){const s=S.qs[i]||{n:0,c:0};s.n++;s.c+=ok?1:0;s.last=ok?1:0;S.qs[i]=s;rvMark(i,ok);act("q");if(ok)act("c")}
 function finish(){if(!E||E.done)return;const mock=E.mode==='mock';
@@ -201,14 +201,14 @@ function finish(){if(!E||E.done)return;const mock=E.mode==='mock';
  S.exams.push({t:Date.now(),mode:E.mode,dom:E.dom,n:its.length,c,secs,dd:dom});save();saveE();exDraw();scrollTo(0,0)}
 function exDraw(){const m=$('#exMain');
  if(!E){const ms=missed().length;
-  m.innerHTML=`<h2>Practice exams</h2><p class="mute">Drills give feedback after each answer. The full mock mirrors the real exam: about 1 minute per question, with answers revealed only at the end. Bank: ${Q.length} original SY0-801 questions, some with log exhibits.</p>
+  m.innerHTML=`<h2>Practice exams</h2><p class="mute">Drills give feedback after each answer. The full mock mirrors the real exam: about ${EX.minPerQ} minute${EX.minPerQ===1?'':'s'} per question, with answers revealed only at the end. Bank: ${Q.length} original ${EX.code} questions, some with log exhibits.</p>
   <div class="choose"><div class="panel"><h3>Focus 20</h3><p>Weighted toward your weakest domains, past misses and questions you haven’t seen. The best use of limited time.</p><button class="pri" data-act="exam" data-v="focus">Start</button></div>
   <div class="panel"><h3>PBQ labs</h3><p>${P.length} performance-based tasks: ordering, matching, classifying. ${Object.keys(S.pbq).length} tried so far.</p><button class="sec" data-act="go" data-v="labs">Open labs</button></div>
   <div class="panel"><h3>Quick 10</h3><p>Ten random questions, instant feedback.</p><button class="pri" data-act="exam" data-v="quick">Start</button></div>
   <div class="panel"><h3>Domain drill</h3><p>Fifteen questions from one domain.</p><select id="drillDom" aria-label="Domain">${Object.keys(D).map(k=>`<option value="${k}">${D[k].n}</option>`).join('')}</select><button class="sec" data-act="drill">Start drill</button></div>
   <div class="panel"><h3>Spaced review</h3><p>${(()=>{const n=due().length,t=inReview();return n?n+" question"+(n>1?"s":"")+" due today. Missed questions come back after 1, 3, 7 and 14 days until you know them.":t?"Nothing due today. "+t+" question"+(t>1?"s":"")+" scheduled for later.":"Questions you miss come back here on a schedule: 1, 3, 7 and 14 days later."})()}</p><button class="pri" data-act="exam" data-v="review" ${due().length?"":"disabled"}>Start review</button></div>
   <div class="panel"><h3>Missed review</h3><p>${ms?ms+' question'+(ms>1?'s':'')+' you got wrong last time.':'Nothing to review yet.'}</p><button data-act="exam" data-v="missed" ${ms?'':'disabled'}>Review</button></div>
-  <div class="panel"><h3>Full timed mock</h3><p>${MOCKN} questions in ${MOCKN} minutes, with a flag-and-return navigator.</p><button class="pri" data-act="exam" data-v="mock">Start mock</button></div></div>
+  <div class="panel"><h3>Full timed mock</h3><p>${MOCKN} questions in ${MOCKMIN} minutes, with a flag-and-return navigator.</p><button class="pri" data-act="exam" data-v="mock">Start mock</button></div></div>
   <h3>History</h3>${S.exams.length?`<div class="scroll"><table class="htable"><thead><tr><th>Date</th><th>Test</th><th>Score</th><th>Time</th></tr></thead><tbody>${S.exams.slice().reverse().map(e=>`<tr><td>${new Date(e.t).toLocaleDateString()}</td><td>${esc(e.name||modeName(e.mode,e.dom))}</td><td><b>${pct(e.c,e.n)}%</b>${e.mode==='ext'?'':` <span class="mute">(${e.c}/${e.n})</span>`}</td><td>${e.secs?fmt(e.secs):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">No tests yet.</p>'}`;return}
  if(E.done){const r=E.res,p=pct(r.c,r.n),sc=Math.round(100+8*p);
   m.innerHTML=`<h2>${modeName(E.mode,E.dom)} results</h2><div class="res"><div class="panel"><div class="big" style="color:${p>=80?'var(--blue)':'var(--red)'}">${p}%</div><p>${r.c} of ${r.n} correct in ${fmt(r.secs)}.</p><p><b>Estimated scaled score: ${sc}</b> <span class="mute small">(a rough linear estimate; CompTIA doesn’t publish its scaling; 750 passes)</span></p><div class="row"><button class="pri" data-act="close">Back to exams</button>${missed().length?'<button data-act="exam" data-v="missed">Review missed</button>':''}</div></div>
@@ -264,7 +264,7 @@ document.addEventListener('change',e=>{const t=e.target;
 
 
 // ---------- backup & restore ----------
-const BKAPP='secplus-desk';
+const BKAPP=EX.id+'-desk';
 const bkJSON=()=>JSON.stringify({app:BKAPP,v:1,saved:Date.now(),state:S});
 const toCode=t=>btoa(unescape(encodeURIComponent(t)));
 const fromCode=c=>decodeURIComponent(escape(atob(c.replace(/\s+/g,''))));
@@ -281,7 +281,7 @@ async function bkCopy(){const code=toCode(bkJSON());
  const t=$('#bkCode');try{await navigator.clipboard.writeText(code);$('#bkCopied').textContent='Copied. Paste it somewhere safe, or into “Paste a backup code” on your other device.'}catch(e){t.focus();t.select();$('#bkCopied').textContent='Select all of the code above and copy it.'}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='bkdl'){const blob=new Blob([bkJSON()],{type:'application/json'}),u=URL.createObjectURL(blob),l=document.createElement('a');const d=new Date();
-  l.href=u;l.download=`secplus-progress-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+  l.href=u;l.download=`${EX.id}-progress-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
   bkMsg('<p>Backup downloaded. To restore it, open this site on any device and choose <b>Restore from file</b>.</p>')}
  else if(a==='bkcode')bkCopy();
  else if(a==='bkfile')$('#bkFile').click();
@@ -290,7 +290,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='bkconfirm'&&bkPending)bkRestore(bkPending,false);
  else if(a==='bkcancel'){bkPending=null;bkMsg('')}
 });
-$('#bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const o=bkParse(await f.text());if(!o){bkMsg('<p style="color:var(--red)">That file isn’t a Security+ study desk backup.</p>');return}bkRestore(o,true)});
+$('#bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const o=bkParse(await f.text());if(!o){bkMsg('<p style="color:var(--red)">That file isn’t a '+EX.name+' study desk backup.</p>');return}bkRestore(o,true)});
 
 // ---------- events & routing ----------
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled||b.getAttribute('aria-disabled')==='true')return;const a=b.dataset.act,v=b.dataset.v;

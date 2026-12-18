@@ -1,0 +1,29 @@
+{
+ "name": "Security+ Study Desk",
+ "short_name": "Security+",
+ "description": "Free study app for the CompTIA Security+ SY0-801 exam: tailored study timeline, practice exams, PBQ labs, flashcards, diagrams and a cram sheet.",
+ "id": "/secplus/",
+ "start_url": "/secplus/#home",
+ "scope": "/secplus/",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#8a121c",
+ "icons": [
+  {
+   "src": "/icons/secplus-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/secplus-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/secplus-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

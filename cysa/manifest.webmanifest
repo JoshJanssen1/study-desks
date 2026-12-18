@@ -1,0 +1,29 @@
+{
+ "name": "CySA+ Study Desk",
+ "short_name": "CySA+",
+ "description": "Free study app for the CompTIA CySA+ CS0-004 exam: tailored study timeline, practice exams with log exhibits, PBQ labs, flashcards, diagrams and a cram sheet.",
+ "id": "/cysa/",
+ "start_url": "/cysa/#home",
+ "scope": "/cysa/",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#0b4f8a",
+ "icons": [
+  {
+   "src": "/icons/cysa-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/cysa-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/cysa-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
