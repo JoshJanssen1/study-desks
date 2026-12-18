@@ -2,8 +2,9 @@
 
 Free CompTIA exam prep from Ash & Anchor Digital. One shared engine, one content folder per exam.
 
-- `/` is the exam picker. Each exam lives at `/<id>/` (`/secplus/`, `/cysa/`).
-- Network+ and Linux are linked from the picker as separate apps until they move onto the engine.
+- `/` is the exam picker. Each exam lives at `/<id>/` (`/secplus/`, `/netplus/`, `/cysa/`).
+- Linux is linked from the picker as a separate app until it moves onto the engine.
+- Lab types: `order`, `match`, `fw` (firewall rules), `place` (diagram placement), `logs` (flag lines), `cmd` (type the command or value).
 
 ## Layout
 

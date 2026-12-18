@@ -10,12 +10,10 @@ from PIL import Image, ImageDraw
 
 R = os.path.dirname(os.path.abspath(__file__))
 EXTERNAL = [  # apps not on the shared engine yet
-    {"name": "Network+", "code": "N10-009", "url": "https://networkplusstudyapp2.vercel.app",
-     "blurb": "Networking fundamentals: the OSI model, ports, subnetting, routing and troubleshooting.", "band": "#1f6f50"},
     {"name": "Linux+", "code": "Linux", "url": "https://linuxapp-kohl.vercel.app",
      "blurb": "Linux administration: commands, permissions, services, scripting and security.", "band": "#3b3f8f"},
 ]
-ORDER = ["secplus", "cysa"]
+ORDER = ["secplus", "netplus", "cysa"]
 
 def rd(p): return open(os.path.join(R, p), encoding="utf-8").read()
 def wr(p, s):
