@@ -75,6 +75,11 @@ section{padding:28px 0 48px}
 @media(max-width:700px){.hero{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.phase div{font-size:11px;padding:6px}.phase div b{font-size:12px}}
 </style>
 <style>
+
+.wk{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);gap:24px;align-items:start}.streak{text-align:center;border-right:1px solid var(--line);padding-right:16px}.streak strong{display:block;font-size:64px;line-height:1;color:var(--red)}.streak span{font-weight:700}
+.dots{display:flex;gap:8px;flex-wrap:wrap}.dot{display:grid;justify-items:center;gap:4px;font-size:12px;color:var(--mute)}.dot i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:block}.dot.on i{background:var(--blue);border-color:var(--blue)}.dot.rest i{border-style:dashed}.dot.tod span{color:var(--ink);font-weight:700}
+.wkl{margin:0;padding-left:18px}.wkl li{margin-bottom:4px}.up{color:var(--blue);font-size:14px}
+@media(max-width:600px){.wk{grid-template-columns:1fr}.streak{border-right:0;border-bottom:1px solid var(--line);padding:0 0 12px}}
 #bkOut textarea{width:100%;min-height:110px;margin-top:12px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:inherit}
 #bkOut p{margin:10px 0 0}
 footer{border-top:1px solid var(--line);padding:24px 0 32px;margin-top:8px;font-size:14px;color:var(--mute)}footer a{color:var(--blue)}footer p{margin:0 0 6px}
@@ -87,8 +92,9 @@ footer{border-top:1px solid var(--line);padding:24px 0 32px;margin-top:8px;font-
 <div class="row"><button class="pri" data-act="exam" data-v="focus">Focus 20</button><button class="sec" data-act="exam" data-v="mock">Full timed mock</button><button data-act="go" data-v="labs">PBQ labs</button><button data-act="go" data-v="cram">Cram sheet</button></div></div>
 </div>
 <div class="stats" id="stats"></div>
-<div class="panel" style="margin-top:28px" id="planPanel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Your study timeline</h3><span class="mute small" id="planSum"></span></div>
-<div class="pset"><label>Exam date<input type="date" id="exDate"></label><label>Study days per week<select id="perWeek"><option value="7">7 days</option><option value="6">6 days</option><option value="5">5 days (weekdays)</option><option value="4">4 days</option><option value="3">3 days</option></select></label><label>Time per study day<select id="mins"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">90 minutes</option><option value="120">2 hours</option></select></label></div>
+<div class="panel" style="margin-top:28px" id="wk"></div>
+<div class="panel" style="margin-top:20px" id="planPanel"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Your study timeline</h3><span class="mute small" id="planSum"></span></div>
+<div class="pset"><label>Exam date<input type="date" id="exDate"></label><label>Study days per week<select id="perWeek"><option value="7">7 days</option><option value="6">6 days</option><option value="5">5 days (weekdays)</option><option value="4">4 days</option><option value="3">3 days</option></select></label><label>Time per study day<select id="mins"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">90 minutes</option><option value="120">2 hours</option></select></label><label>Study time<input type="time" id="studyAt" value="19:00"></label></div>
 <div id="phases"></div><div id="plan"></div></div>
 <div class="cols"><div class="panel"><h3>What to study next</h3><ol class="advice" id="advice"></ol></div>
 <div class="panel"><h3>Recent scores</h3><div class="hist" id="hist"></div></div></div>

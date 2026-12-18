@@ -1,6 +1,6 @@
 // Offline support. Serves cached files instantly, then refreshes them in the background,
 // so a new deploy shows up on the next visit. Bump VERSION to force a full refresh.
-const VERSION='v3';
+const VERSION='v4';
 const CACHE='secplus-'+VERSION;
 const CORE=['/','/index.html','/data.js','/questions.js','/questions2.js','/labs2.js','/app.js','/pwa.js','/manifest.webmanifest','/icons/icon-192.png','/icons/icon-512.png','/icons/apple-touch-icon.png','/icons/favicon-32.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});

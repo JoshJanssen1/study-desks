@@ -7,7 +7,7 @@ const fmt=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60)
 
 // ---------- state ----------
 const KEY='secplus-desk-v1',EKEY='secplus-desk-exam';
-const blank=()=>({updated:0,box:{},qs:{},qr:{},exams:[],pbq:{},plan:{},examDate:"",perWeek:6,mins:60});
+const blank=()=>({updated:0,box:{},qs:{},qr:{},act:{},best:0,exams:[],pbq:{},plan:{},examDate:"",perWeek:6,mins:60,studyAt:"19:00"});
 let S=blank();
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&typeof r==='object')S=Object.assign(blank(),r)}catch(e){}
 function save(){S.updated=Date.now();if(S.exams.length>60)S.exams=S.exams.slice(-60);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -60,7 +60,7 @@ function home(){
  $('#domBars').innerHTML=Object.keys(D).map(k=>{const p=pct(o[k].c,o[k].n);return `<div class="db"><div class="dbh"><span>${D[k].n}</span><span>${p==null?'not started':p+'% of '+o[k].n}  ·  ${D[k].w}% of exam</span></div><div class="track"><i style="width:${p||0}%"></i><b style="left:80%"></b></div></div>`}).join('');
  const ans=Object.values(S.qs).reduce((a,s)=>a+s.n,0);
  $('#stats').innerHTML=[[ans,'answers logged'],[S.exams.length,'tests taken'],[mastered()+'/'+C.length,'cards mastered'],[due().length,'due for review']].map(([a,b])=>`<div><strong>${a}</strong><span class="mute small">${b}</span></div>`).join('');
- $('#advice').innerHTML=advice().map(a=>`<li>${a}</li>`).join('');planView();
+ $('#advice').innerHTML=advice().map(a=>`<li>${a}</li>`).join('');wkView();planView();
  const h=S.exams.slice(-8).reverse();
  $('#hist').innerHTML=h.length?h.map(e=>{const p=pct(e.c,e.n);return `<div><span>${esc(e.name||modeName(e.mode,e.dom))} <span class="mute">· ${new Date(e.t).toLocaleDateString()}</span><div class="track" style="margin-top:4px"><i style="width:${p}%;background:${p>=80?'var(--blue)':'var(--red)'}"></i></div></span><strong>${p}%</strong></div>`}).join(''):'<p class="mute">No tests yet. Your scores will show here.</p>';
 }
@@ -93,8 +93,43 @@ function tasks(k,dl,ph,idx,order){
  if(ph.k==='test'){if(idx%2===0||big)return[["Full timed mock in one sitting, phone on silent","exam","mock"],["Read the explanation for every miss on the results page"]].concat(big?[["Redo missed questions","exam","missed"]]:[]);return[["Redo missed questions","exam","missed"],["Focus 20 on what the mock exposed","exam","focus"],["Redo any lab under 100%","go","labs"]]}
  return[["Read the cram sheet","go","cram"],["Focus 20","exam","focus"],["Redo missed questions","exam","missed"]];
 }
+
+// ---------- streaks & weekly summary ----------
+function act(k){if(!S.act||typeof S.act!=='object')S.act={};const t=tKey(),a=S.act[t]||(S.act[t]={q:0,c:0,f:0,l:0});a[k]=(a[k]||0)+1;
+ const cut=plusDays(-70);for(const d in S.act)if(d<cut)delete S.act[d];const st=streak();if(st>(S.best||0))S.best=st}
+const actv=k=>{const a=(S.act||{})[k];return !!a&&(a.q+a.f+a.l)>0};
+function streak(){const t=today0();let n=0,i=actv(ymd(t))?0:1;
+ for(;i<400;i++){const d=addD(t,-i);if(actv(ymd(d)))n++;else if(!isStudyDay(d,99))continue;else break}return n}
+function wkSum(from){const o={q:0,c:0,f:0,l:0,days:0};for(let i=from;i<from+7;i++){const a=(S.act||{})[ymd(addD(today0(),-i))];if(a){o.q+=a.q||0;o.c+=a.c||0;o.f+=a.f||0;o.l+=a.l||0;if(a.q+a.f+a.l)o.days++}}return o}
+function wkView(){const el=$('#wk');if(!el)return;const st=streak(),w=wkSum(0),pw=wkSum(7),t=today0(),todayOn=actv(ymd(t));
+ const acc=pct(w.c,w.q),pacc=pct(pw.c,pw.q);
+ const dots=Array.from({length:7},(_,j)=>{const d=addD(t,j-6),k=ymd(d),on=actv(k),rest=!isStudyDay(d,99),tod=j===6;
+  return `<div class="dot${on?' on':''}${rest&&!on?' rest':''}${tod?' tod':''}" title="${d.toLocaleDateString(undefined,{weekday:'long'})}"><i></i><span>${d.toLocaleDateString(undefined,{weekday:'narrow'})}</span></div>`}).join('');
+ const cmp=(a,b,u)=>b?(a>b?` <span class="up">↑ from ${b}${u||''}</span>`:a<b?` <span class="mute">↓ from ${b}${u||''}</span>`:''):'';
+ el.innerHTML=`<div class="wk"><div class="streak"><strong>${st}</strong><span>day streak</span><p class="mute small">${todayOn?'You’ve studied today. Nice work.':st?'Study today to keep it going.':'Answer a question or flip a card to start one.'}${S.best>st?` Best: ${S.best}.`:''}</p></div>
+ <div><h3>This week</h3><div class="dots">${dots}</div><p class="mute small" style="margin:6px 0 10px">Rest days from your plan don’t break the streak.</p>
+ <ul class="wkl"><li><b>${w.q}</b> questions${w.q?`, <b>${acc}%</b> correct${pacc!=null&&pw.q?cmp(acc,pacc,'%'):''}`:''}${w.q?'':cmp(w.q,pw.q)}</li><li><b>${w.f}</b> flashcards${cmp(w.f,pw.f)}</li><li><b>${w.l}</b> PBQ lab${w.l===1?'':'s'}${cmp(w.l,pw.l)}</li><li>Studied <b>${w.days}</b> of the last 7 days</li></ul></div></div>`}
+
+// ---------- calendar export (.ics) ----------
+function icsEsc(t){return String(t).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
+function icsFold(l){const o=[];while(l.length>73){o.push(l.slice(0,73));l=' '+l.slice(73)}o.push(l);return o.join('\r\n')}
+function icsText(){const dl=daysLeft();if(dl==null||dl<0)return null;const ps=phasesFor(dl),order=weakOrder(),t0=today0();
+ const [hh,mm]=String(S.studyAt||'19:00').split(':').map(Number),m=+S.mins||60;const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ash & Anchor Digital//Security+ Study Desk//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Security+ study plan'];
+ const idxIn={};const url=location.origin+'/';
+ for(let i=0;i<=Math.min(dl,180);i++){const k=dl-i,d=addD(t0,i),p=phaseOf(k,ps),on=isStudyDay(d,k);const day=ymd(d).replace(/-/g,'');
+  if(k===0){L.push('BEGIN:VEVENT','UID:secplus-exam-'+day+'@ashandanchordigital.com','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+day,'DTEND;VALUE=DATE:'+ymd(addD(d,1)).replace(/-/g,''),icsFold('SUMMARY:Security+ exam day'),icsFold('DESCRIPTION:'+icsEsc('Bring a valid photo ID and arrive early. Skim the cram sheet over breakfast.\n'+url+'#cram')),'END:VEVENT');continue}
+  if(!on)continue;idxIn[p.k]=(idxIn[p.k]||0)+1;const ts=tasks(k,dl,p,idxIn[p.k]-1,order);
+  const st=new Date(d.getFullYear(),d.getMonth(),d.getDate(),hh||0,mm||0),en=new Date(st.getTime()+m*60000);
+  const f=x=>x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')+'T'+String(x.getHours()).padStart(2,'0')+String(x.getMinutes()).padStart(2,'0')+'00';
+  L.push('BEGIN:VEVENT','UID:secplus-'+day+'@ashandanchordigital.com','DTSTAMP:'+stamp,'DTSTART:'+f(st),'DTEND:'+f(en),icsFold('SUMMARY:'+icsEsc('Security+ study: '+p.n)),icsFold('DESCRIPTION:'+icsEsc(ts.map(x=>'- '+x[0]).join('\n')+'\n\nOpen the study desk: '+url)),icsFold('URL:'+url),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Security+ study time','TRIGGER:-PT15M','END:VALARM','END:VEVENT')}
+ L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
+function icsDownload(){const t=icsText();const msg=$('#icsMsg');if(!t){if(msg)msg.textContent='Set your exam date first.';return}
+ const u=URL.createObjectURL(new Blob([t],{type:'text/calendar'})),l=document.createElement('a');l.href=u;l.download='security-plus-study-plan.ics';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+ if(msg)msg.textContent='Calendar file downloaded. Open it to add your study sessions (with a 15-minute reminder) to your calendar. The plan follows your weakest domains today, so export again after a week or two to refresh it.'}
+
 function planView(){const dl=daysLeft(),cd=$('#countdown'),el=$('#plan'),ph=$('#phases');
- $('#exDate').value=S.examDate||'';$('#perWeek').value=String(S.perWeek||7);$('#mins').value=String(S.mins||60);
+ $('#exDate').value=S.examDate||'';$('#studyAt').value=S.studyAt||'19:00';$('#perWeek').value=String(S.perWeek||7);$('#mins').value=String(S.mins||60);
  if(dl==null){cd.textContent='';ph.innerHTML='';$('#planSum').textContent='';el.innerHTML='<p class="mute">Set your exam date to get a study timeline built around the days you have, your schedule and your weakest domains.</p>';return}
  cd.textContent=dl>1?dl+' days to your exam':dl===1?'Exam tomorrow':dl===0?'Exam day. You’ve got this.':'';
  if(dl<0){ph.innerHTML='';$('#planSum').textContent='';el.innerHTML='<p class="mute">That date has passed. Set your next exam date to rebuild the timeline.</p>';return}
@@ -110,7 +145,7 @@ function planView(){const dl=daysLeft(),cd=$('#countdown'),el=$('#plan'),ph=$('#
  for(const r of show){const key=ymd(r.d);
   h+=`<div class="pday${r.i===0?' today':''}"><h4>${r.i===0?'Today · ':''}${r.k===0?'Exam day · ':''}${r.d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})} <span class="tag">${r.p.n}</span></h4>${r.on?((r.i===0&&due().length&&r.k>0)?[[`Spaced review: ${due().length} question${due().length>1?'s':''} due`,"exam","review"]]:[]).concat(tasks(r.k,dl,r.p,r.idx,order)).map((t,j)=>{const id=key+':'+j;return `<div class="ptask"><label><input type="checkbox" data-act="ptick" data-v="${id}" ${S.plan[id]?'checked':''}><span>${t[0]}</span></label>${t[1]?`<button data-act="${t[1]}" data-v="${t[2]||''}" ${t[3]?`data-d="${t[3]}"`:''}>Go</button>`:''}</div>`}).join(''):'<p class="mute small" style="margin:0">Rest day. A 10-minute flashcard session is optional.</p>'}</div>`}
  if(rows.length>show.length)h+=`<p class="mute small">Showing the next two weeks. Later days fill in as you go and adjust to your scores.</p>`;
- el.innerHTML=h+`<p class="mute small">Study days follow your weakest domains right now, starting with ${D[order[0]].n}, then ${D[order[1]].n}.</p>`}
+ el.innerHTML=h+`<p class="mute small">Study days follow your weakest domains right now, starting with ${D[order[0]].n}, then ${D[order[1]].n}.</p><!--ics--><div class="row" style="margin-top:12px"><button class="pri" data-act="ics">Add plan to my calendar</button></div><p class="mute small" id="icsMsg"></p><!--/ics-->`}
 
 // ---------- flashcards ----------
 const FC={q:[],i:0,show:false,got:0};
@@ -124,7 +159,7 @@ function fcView(){
  const c=FC.q[FC.i],rev=$('#fcDir').value==='1';const front=rev?c.b:c.f,back=rev?c.f:c.b;
  $('#fcMain').innerHTML=`<p class="mute small">Card ${FC.i+1} of ${FC.q.length} · ${D[c.d].n} · box ${S.box[c.id]||0}</p><div class="card${FC.show?' back':''}" data-act="flip" role="button" tabindex="0" aria-label="Flip card">${FC.show?`<div class="mute small">${esc(front)}</div><div class="${rev?'f':'b'}" style="margin-top:12px">${esc(back)}</div>`:`<div class="${rev?'b':'f'}">${esc(front)}</div><p class="mute small">Tap to reveal</p>`}</div>${FC.show?`<div class="fcbtn"><button data-act="fcm" data-v="0">Missed it</button><button class="pri" data-act="fcm" data-v="1">Got it</button></div>`:`<div class="fcbtn"><button class="pri" data-act="flip" style="grid-column:1/-1">Show answer</button></div>`}`;
 }
-function fcMark(ok){const c=FC.q[FC.i];S.box[c.id]=ok?Math.min(5,(S.box[c.id]||0)+1):1;if(ok)FC.got++;save();FC.i++;FC.show=false;fcView()}
+function fcMark(ok){const c=FC.q[FC.i];S.box[c.id]=ok?Math.min(5,(S.box[c.id]||0)+1):1;if(ok)FC.got++;act("f");save();FC.i++;FC.show=false;fcView()}
 
 // ---------- glossary ----------
 $('#gd').innerHTML='<option value="all">All domains</option>'+Object.keys(D).map(k=>`<option value="${k}">${D[k].n}</option>`).join('');
@@ -154,7 +189,7 @@ function newExam(mode,dom){let ids=Q.map((q,i)=>i);
  if(!ids.length)return;
  E={mode,dom:dom||null,items:ids.map(i=>({i,o:shuf(Q[i].c.map((_,k)=>k)),p:null,f:false})),pos:0,start:Date.now(),lim:mode==='mock'?ids.length*60:0,done:false};
  saveE();exDraw();scrollTo(0,0)}
-function record(i,ok){const s=S.qs[i]||{n:0,c:0};s.n++;s.c+=ok?1:0;s.last=ok?1:0;S.qs[i]=s;rvMark(i,ok)}
+function record(i,ok){const s=S.qs[i]||{n:0,c:0};s.n++;s.c+=ok?1:0;s.last=ok?1:0;S.qs[i]=s;rvMark(i,ok);act("q");if(ok)act("c")}
 function finish(){if(!E||E.done)return;const mock=E.mode==='mock';
  if(mock)E.items.forEach(it=>record(it.i,it.p!=null&&it.o[it.p]===Q[it.i].a));
  const its=mock?E.items:E.items.filter(it=>it.p!=null);
@@ -216,7 +251,7 @@ function pbCheck(){const p=P.find(x=>x.id===PB.id);let n,ok;
  else if(p.type==='match'){n=p.rows.length;ok=p.rows.filter((r,k)=>PB.sel[k]===r[1]).length}
  else if(p.type==='logs'){n=p.lines.length;ok=p.lines.filter((l,i)=>!!PB.sel[i]===l[1]).length}
  else{const sl=pbSlots(p);n=sl.length;ok=sl.filter(([k,v])=>PB.sel[k]===v).length}
- PB.score=Math.round(100*ok/n);PB.done=true;const r=S.pbq[p.id]||{best:0};S.pbq[p.id]={last:PB.score,best:Math.max(r.best||0,PB.score)};save();pbView()}
+ PB.score=Math.round(100*ok/n);PB.done=true;act("l");const r=S.pbq[p.id]||{best:0};S.pbq[p.id]={last:PB.score,best:Math.max(r.best||0,PB.score)};save();pbView()}
 document.addEventListener('change',e=>{const t=e.target;if(t.classList.contains('psel')&&PB){PB.sel[t.dataset.k]=t.value===''?null:+t.value;const b=$('#pbChk');if(b)b.disabled=!pbFull(P.find(x=>x.id===PB.id))}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act=pbl]');if(!b||!PB||PB.done)return;const i=+b.dataset.v;PB.sel[i]=!PB.sel[i];b.classList.toggle('pick',PB.sel[i]);b.setAttribute('aria-pressed',String(PB.sel[i]));const c=$('#pbChk');if(c)c.disabled=!pbFull(P.find(x=>x.id===PB.id))});
 document.addEventListener('change',e=>{const t=e.target;
@@ -224,6 +259,7 @@ document.addEventListener('change',e=>{const t=e.target;
  else if(t.id==='exDate'){S.examDate=t.value||'';save();home()}
  else if(t.id==='perWeek'){S.perWeek=+t.value;save();planView()}
  else if(t.id==='mins'){S.mins=+t.value;save();planView()}
+ else if(t.id==='studyAt'){S.studyAt=t.value||'19:00';save()}
  else if(t.dataset.act==='ptick'){if(t.checked)S.plan[t.dataset.v]=1;else delete S.plan[t.dataset.v];save()}});
 
 
@@ -268,6 +304,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a==='exam'){if(E&&!E.done){location.hash='#exams';exDraw();return}newExam(v,b.dataset.d);if(location.hash!=='#exams')location.hash='#exams'}
  else if(a==='drill')newExam('drill',$('#drillDom').value);
  else if(a==='go')location.hash='#'+v;
+ else if(a==='ics')icsDownload();
  else if(a==='dg'){const g=DG.find(x=>x.d===b.dataset.d);location.hash='#diagrams';setTimeout(()=>{const t=g&&document.getElementById('dg-'+g.id);if(t)t.scrollIntoView()},60)}
  else if(a==='fcstart')fcStart();
  else if(a==='fcd'){$('#fcDom').value=b.dataset.d;FC.q=[];location.hash='#flashcards';fcStart()}
