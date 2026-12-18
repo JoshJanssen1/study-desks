@@ -1,6 +1,19 @@
-{"id":"netplus","name":"Network+","code":"N10-009","full":"CompTIA Network+ N10-009",
- "desc":"Free study app for the CompTIA Network+ N10-009 exam: tailored study timeline, practice exams, hands-on command labs, subnetting drills, flashcards, diagrams and a cram sheet.",
- "blurb":"Networking fundamentals: the OSI model, ports, subnetting, routing, wireless and troubleshooting, with hands-on command labs.",
- "band":"#1f6f50","bandDark":"#0d2e22","mockN":90,"mockMin":90,"minPerQ":1,
- "startAdvice":"Read the OSI model and subnetting cheat sheet diagrams, then try the Subnet a Network lab: subnetting shows up across the whole exam.",
- "scripts":["data.js","questions.js"]}
+{
+ "id": "netplus",
+ "name": "Network+",
+ "code": "N10-009",
+ "full": "CompTIA Network+ N10-009",
+ "desc": "Free study app for the CompTIA Network+ N10-009 exam: tailored study timeline, practice exams, hands-on command labs, subnetting drills, flashcards, diagrams and a cram sheet.",
+ "blurb": "Networking fundamentals: the OSI model, ports, subnetting, routing, wireless and troubleshooting, with hands-on command labs.",
+ "band": "#1f6f50",
+ "bandDark": "#0d2e22",
+ "mockN": 90,
+ "mockMin": 90,
+ "minPerQ": 1,
+ "startAdvice": "Read the OSI model and subnetting cheat sheet diagrams, then try the Subnet a Network lab: subnetting shows up across the whole exam.",
+ "scripts": [
+  "data.js",
+  "questions.js"
+ ],
+ "pass": 720
+}

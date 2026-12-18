@@ -9,11 +9,8 @@ import json, os, hashlib, glob, html
 from PIL import Image, ImageDraw
 
 R = os.path.dirname(os.path.abspath(__file__))
-EXTERNAL = [  # apps not on the shared engine yet
-    {"name": "Linux+", "code": "Linux", "url": "https://linuxapp-kohl.vercel.app",
-     "blurb": "Linux administration: commands, permissions, services, scripting and security.", "band": "#3b3f8f"},
-]
-ORDER = ["secplus", "netplus", "cysa"]
+EXTERNAL = []  # apps not on the shared engine yet: {"name","code","url","blurb","band"}
+ORDER = ["secplus", "netplus", "linuxplus", "cysa"]
 
 def rd(p): return open(os.path.join(R, p), encoding="utf-8").read()
 def wr(p, s):
@@ -38,7 +35,7 @@ for ex in exams:
     i = ex["id"]
     files = [f"/exams/{i}/{f}" for f in ex["scripts"]]
     ver = hashlib.sha1("".join(rd(f.lstrip("/")) for f in files + ["/engine/app.js", "/engine/pwa.js"]).encode()).hexdigest()[:8]
-    cfg = {k: ex[k] for k in ("id", "name", "code", "mockN", "mockMin", "minPerQ", "startAdvice")}
+    cfg = {k: ex[k] for k in ("id", "name", "code", "mockN", "mockMin", "minPerQ", "startAdvice", "pass")}
     scripts = f"<script>const EX={json.dumps(cfg, ensure_ascii=False)};</script>\n" + "\n".join(
         f'<script src="{f}?v={ver}"></script>' for f in files + ["/engine/app.js", "/engine/pwa.js"])
     out = (tpl.replace("{{CRAM}}", rd(f"exams/{i}/cram.html").rstrip())
@@ -65,7 +62,7 @@ names = json.dumps({e["id"]: e["name"] for e in exams})
 picker = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Study desks: CompTIA exam prep</title>
-<meta name="description" content="Free CompTIA study desks for Security+, CySA+, Network+ and Linux: study timelines, practice exams, PBQ labs and flashcards, from Ash &amp; Anchor Digital.">
+<meta name="description" content="Free CompTIA study desks for Security+, Network+, Linux+ and CySA+: study timelines, practice exams, PBQ labs and flashcards, from Ash &amp; Anchor Digital.">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/secplus-favicon-32.png"><meta name="theme-color" content="#14171f">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">

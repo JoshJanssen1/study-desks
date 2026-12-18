@@ -1,0 +1,29 @@
+{
+ "name": "Linux+ Study Desk",
+ "short_name": "Linux+",
+ "description": "Free study app for the CompTIA Linux+ XK0-006 exam: tailored study timeline, practice exams, hands-on command labs, flashcards, diagrams and a cram sheet.",
+ "id": "/linuxplus/",
+ "start_url": "/linuxplus/#home",
+ "scope": "/linuxplus/",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#3b3f8f",
+ "icons": [
+  {
+   "src": "/icons/linuxplus-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/linuxplus-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/linuxplus-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

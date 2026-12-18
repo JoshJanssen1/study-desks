@@ -1,6 +1,19 @@
-{"id":"cysa","name":"CySA+","code":"CS0-004","full":"CompTIA CySA+ CS0-004",
- "desc":"Free study app for the CompTIA CySA+ CS0-004 exam: tailored study timeline, practice exams with log exhibits, PBQ labs, flashcards, diagrams and a cram sheet.",
- "blurb":"Cybersecurity analyst: security operations, vulnerability management, incident response and reporting, with log-heavy scenarios.",
- "band":"#0b4f8a","bandDark":"#0d2b48","mockN":85,"mockMin":165,"minPerQ":1.9,
- "startAdvice":"Read the Incident response lifecycle and Cyber Kill Chain diagrams: they come up across every domain.",
- "scripts":["data.js","questions.js"]}
+{
+ "id": "cysa",
+ "name": "CySA+",
+ "code": "CS0-004",
+ "full": "CompTIA CySA+ CS0-004",
+ "desc": "Free study app for the CompTIA CySA+ CS0-004 exam: tailored study timeline, practice exams with log exhibits, PBQ labs, flashcards, diagrams and a cram sheet.",
+ "blurb": "Cybersecurity analyst: security operations, vulnerability management, incident response and reporting, with log-heavy scenarios.",
+ "band": "#0b4f8a",
+ "bandDark": "#0d2b48",
+ "mockN": 85,
+ "mockMin": 165,
+ "minPerQ": 1.9,
+ "startAdvice": "Read the Incident response lifecycle and Cyber Kill Chain diagrams: they come up across every domain.",
+ "scripts": [
+  "data.js",
+  "questions.js"
+ ],
+ "pass": 750
+}

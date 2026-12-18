@@ -1,0 +1,19 @@
+{
+ "id": "linuxplus",
+ "name": "Linux+",
+ "code": "XK0-006",
+ "full": "CompTIA Linux+ XK0-006 (V8)",
+ "desc": "Free study app for the CompTIA Linux+ XK0-006 exam: tailored study timeline, practice exams, hands-on command labs, flashcards, diagrams and a cram sheet.",
+ "blurb": "Linux administration: system and user management, security, automation and scripting, and troubleshooting, with hands-on command labs.",
+ "band": "#3b3f8f",
+ "bandDark": "#191b45",
+ "mockN": 90,
+ "mockMin": 90,
+ "minPerQ": 1,
+ "startAdvice": "Start with the permissions and systemd diagrams, then run the SSH key and LVM labs: they cover skills used across every domain.",
+ "scripts": [
+  "data.js",
+  "questions.js"
+ ],
+ "pass": 720
+}

@@ -1,6 +1,21 @@
-{"id":"secplus","name":"Security+","code":"SY0-801","full":"CompTIA Security+ SY0-801 (V8)",
- "desc":"Free study app for the CompTIA Security+ SY0-801 exam: tailored study timeline, practice exams, PBQ labs, flashcards, diagrams and a cram sheet.",
- "blurb":"Foundational security: controls, threats, architecture, operations and governance, including the new AI threats objective.",
- "band":"#8a121c","bandDark":"#3a0f14","mockN":90,"mockMin":90,"minPerQ":1,
- "startAdvice":"Read the Control categories × types and AI threats diagrams: both are heavily tested on SY0-801.",
- "scripts":["data.js","questions.js","questions2.js","labs2.js"]}
+{
+ "id": "secplus",
+ "name": "Security+",
+ "code": "SY0-801",
+ "full": "CompTIA Security+ SY0-801 (V8)",
+ "desc": "Free study app for the CompTIA Security+ SY0-801 exam: tailored study timeline, practice exams, PBQ labs, flashcards, diagrams and a cram sheet.",
+ "blurb": "Foundational security: controls, threats, architecture, operations and governance, including the new AI threats objective.",
+ "band": "#8a121c",
+ "bandDark": "#3a0f14",
+ "mockN": 90,
+ "mockMin": 90,
+ "minPerQ": 1,
+ "startAdvice": "Read the Control categories × types and AI threats diagrams: both are heavily tested on SY0-801.",
+ "scripts": [
+  "data.js",
+  "questions.js",
+  "questions2.js",
+  "labs2.js"
+ ],
+ "pass": 750
+}

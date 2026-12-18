@@ -6,7 +6,7 @@ const pct=(c,n)=>n?Math.round(100*c/n):null;
 const fmt=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')};
 
 // ---------- state ----------
-const KEY=EX.id+'-desk-v1',EKEY=EX.id+'-desk-exam';try{localStorage.setItem('desk-last',EX.id)}catch(e){}
+const PASSPCT=Math.ceil((EX.pass-100)/8);const KEY=EX.id+'-desk-v1',EKEY=EX.id+'-desk-exam';try{localStorage.setItem('desk-last',EX.id)}catch(e){}
 const blank=()=>({updated:0,box:{},qs:{},qr:{},act:{},best:0,exams:[],pbq:{},plan:{},examDate:"",perWeek:6,mins:60,studyAt:"19:00"});
 let S=blank();
 try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&typeof r==='object')S=Object.assign(blank(),r)}catch(e){}
@@ -56,7 +56,7 @@ function advice(res){
 function home(){
  const r=readiness(),o=domStats();
  $('#gauge').style.setProperty('--p',r||0);$('#ready').textContent=r==null?'—':r+'%';
- $('#readyNote').textContent=r==null?'Answer a few questions to see your readiness.':r>=81?'On track: weighted accuracy is at a passing level by our estimate.':'Below the ~81% that roughly maps to a 750. Keep drilling your weakest domain.';
+ $('#readyNote').textContent=r==null?'Answer a few questions to see your readiness.':r>=PASSPCT?'On track: weighted accuracy is at a passing level by our estimate.':`Below the ~${PASSPCT}% that roughly maps to a ${EX.pass}. Keep drilling your weakest domain.`;
  $('#domBars').innerHTML=Object.keys(D).map(k=>{const p=pct(o[k].c,o[k].n);return `<div class="db"><div class="dbh"><span>${D[k].n}</span><span>${p==null?'not started':p+'% of '+o[k].n}  ·  ${D[k].w}% of exam</span></div><div class="track"><i style="width:${p||0}%"></i><b style="left:80%"></b></div></div>`}).join('');
  const ans=Object.values(S.qs).reduce((a,s)=>a+s.n,0);
  $('#stats').innerHTML=[[ans,'answers logged'],[S.exams.length,'tests taken'],[mastered()+'/'+C.length,'cards mastered'],[due().length,'due for review']].map(([a,b])=>`<div><strong>${a}</strong><span class="mute small">${b}</span></div>`).join('');
@@ -211,7 +211,7 @@ function exDraw(){const m=$('#exMain');
   <div class="panel"><h3>Full timed mock</h3><p>${MOCKN} questions in ${MOCKMIN} minutes, with a flag-and-return navigator.</p><button class="pri" data-act="exam" data-v="mock">Start mock</button></div></div>
   <h3>History</h3>${S.exams.length?`<div class="scroll"><table class="htable"><thead><tr><th>Date</th><th>Test</th><th>Score</th><th>Time</th></tr></thead><tbody>${S.exams.slice().reverse().map(e=>`<tr><td>${new Date(e.t).toLocaleDateString()}</td><td>${esc(e.name||modeName(e.mode,e.dom))}</td><td><b>${pct(e.c,e.n)}%</b>${e.mode==='ext'?'':` <span class="mute">(${e.c}/${e.n})</span>`}</td><td>${e.secs?fmt(e.secs):'—'}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">No tests yet.</p>'}`;return}
  if(E.done){const r=E.res,p=pct(r.c,r.n),sc=Math.round(100+8*p);
-  m.innerHTML=`<h2>${modeName(E.mode,E.dom)} results</h2><div class="res"><div class="panel"><div class="big" style="color:${p>=80?'var(--blue)':'var(--red)'}">${p}%</div><p>${r.c} of ${r.n} correct in ${fmt(r.secs)}.</p><p><b>Estimated scaled score: ${sc}</b> <span class="mute small">(a rough linear estimate; CompTIA doesn’t publish its scaling; 750 passes)</span></p><div class="row"><button class="pri" data-act="close">Back to exams</button>${missed().length?'<button data-act="exam" data-v="missed">Review missed</button>':''}</div></div>
+  m.innerHTML=`<h2>${modeName(E.mode,E.dom)} results</h2><div class="res"><div class="panel"><div class="big" style="color:${p>=80?'var(--blue)':'var(--red)'}">${p}%</div><p>${r.c} of ${r.n} correct in ${fmt(r.secs)}.</p><p><b>Estimated scaled score: ${sc}</b> <span class="mute small">(a rough linear estimate; CompTIA doesn’t publish its scaling; ${EX.pass} passes)</span></p><div class="row"><button class="pri" data-act="close">Back to exams</button>${missed().length?'<button data-act="exam" data-v="missed">Review missed</button>':''}</div></div>
   <div><h3>By domain</h3>${Object.keys(D).filter(k=>r.dom[k][1]).map(k=>{const q=pct(r.dom[k][0],r.dom[k][1]);return `<div class="db"><div class="dbh"><span>${D[k].n}</span><span>${q}% (${r.dom[k][0]}/${r.dom[k][1]})</span></div><div class="track"><i style="width:${q}%"></i><b style="left:80%"></b></div></div>`}).join('')}
   <h3 style="margin-top:20px">Advice</h3><ol class="advice">${advice(r).map(a=>`<li>${a}</li>`).join('')}</ol></div></div>
   <h3 style="margin-top:32px">Review</h3>${E.items.filter(it=>E.mode==='mock'||it.p!=null).map((it,n)=>{const q=Q[it.i],ok=it.p!=null&&it.o[it.p]===q.a;return `<div class="rv"><p><b style="color:${ok?'var(--blue)':'var(--red)'}">${ok?'✓ Correct':'✗ '+(it.p==null?'Unanswered':'Incorrect')}</b> <span class="tag">${D[q.d].n}</span></p><p>${n+1}. ${esc(q.q)}</p>${q.x?`<div class="ex">${esc(q.x)}</div>`:''}${!ok&&it.p!=null?`<p class="mute">Your answer: ${esc(q.c[it.o[it.p]])}</p>`:''}<p><b>Answer:</b> ${esc(q.c[q.a])}</p><p class="mute">${esc(q.e)}</p></div>`}).join('')}`;return}
