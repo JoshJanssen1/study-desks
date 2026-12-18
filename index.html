@@ -134,6 +134,11 @@ footer{border-top:1px solid var(--line);padding:24px 0 32px;margin-top:8px;font-
 <style>
 .olist{padding-left:28px;margin:12px 0;display:grid;gap:8px}.olist button,.pool button{width:100%;text-align:left}.olist button.ok{border:2px solid var(--blue);background:var(--okbg)}.olist button.no{border:2px solid var(--red);background:var(--nobg)}
 .pool{display:grid;gap:8px;margin-top:12px;padding:12px;border:2px dashed var(--line);border-radius:12px}
+.fw{display:grid;gap:12px;margin-top:12px}.fwrow{border:1px solid var(--line);border-radius:12px;padding:12px}.fwcells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px;margin-top:8px}.fwcells label{display:grid;gap:4px;font-size:13px;color:var(--mute)}.fwcells select,.slot select{width:100%}
+select.psel.ok{border:2px solid var(--blue);background:var(--okbg)}select.psel.no{border:2px solid var(--red);background:var(--nobg)}.fix{display:block;color:var(--red);margin-top:2px}
+.dia{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-top:12px}.zone{flex:1 1 200px;border:2px solid var(--blue);border-radius:12px;overflow:hidden;background:var(--pan)}.zh{background:var(--blue);color:#fff;font-weight:700;padding:6px 10px;font-size:14px}.slot{padding:10px;border-top:1px solid var(--line)}.slot:first-of-type{border-top:0}.slot p{margin:0 0 6px;font-size:14px}.zar{align-self:center;color:var(--red);font-weight:700;font-size:20px}
+.lg{display:grid;gap:6px;margin-top:12px}.lg button{text-align:left;display:grid;gap:4px;padding:10px 12px}.lg code{font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.lg button.pick{border:2px solid var(--blue);background:var(--okbg)}.lg button.ok{border:2px solid var(--blue);background:var(--okbg)}.lg button.no{border:2px solid var(--red);background:var(--nobg)}
+@media(max-width:700px){.zar{display:none}}
 .mrows{display:grid;gap:12px;margin-top:12px}.mrow{padding:12px;border:1px solid var(--line);border-radius:12px;display:grid;gap:8px}.mrow.ok{border:2px solid var(--blue);background:var(--okbg)}.mrow.no{border:2px solid var(--red);background:var(--nobg)}.mrow .ex{white-space:pre-wrap;overflow-wrap:anywhere}.mrow select{width:100%}
 </style>
 <section id="v-labs" hidden><div class="wrap" id="pbMain"></div></section>
@@ -206,6 +211,7 @@ svg text{fill:var(--ink);font-family:Literata,Georgia,serif}
 <script src="data.js"></script>
 <script src="questions.js"></script>
 <script src="questions2.js"></script>
+<script src="labs2.js"></script>
 <script src="app.js"></script>
 <script src="pwa.js"></script>
 </body>
