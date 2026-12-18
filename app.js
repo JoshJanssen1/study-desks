@@ -174,7 +174,7 @@ function dgView(){if($('#dgList').childElementCount)return;
  $('#dgList').innerHTML=DG.map(g=>`<figure id="dg-${g.id}"><h3>${g.t}</h3><p class="mute small">${D[g.d].n}${g.s?' · '+g.s:''}</p>${g.h()}<ul class="keys">${g.k.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row" style="margin-top:12px"><button class="pri" data-act="exam" data-v="drill" data-d="${g.d}">Drill ${D[g.d].n}</button><button data-act="fcd" data-d="${g.d}">Flashcards for this domain</button></div></figure>`).join('')}
 
 // ---------- resources ----------
-function rsView(){$('#links').innerHTML=L.map(l=>`<a href="${l[0]}" target="_blank" rel="noopener"><div class="panel"><h3>${l[1]} ↗</h3><p>${l[2]}</p><p class="mute small">${new URL(l[0]).hostname}</p></div></a>`).join('')}
+function rsView(){$('#links').innerHTML=LCAT.map(c=>`<h3 class="lcat">${c}</h3><div class="links">${L.filter(l=>l[3]===c).map(l=>`<a href="${l[0]}" target="_blank" rel="noopener"><div class="panel"><h3>${l[1]} ↗</h3><p>${l[2]}</p><p class="mute small"><span class="tag">${l[4]}</span> ${new URL(l[0]).hostname}</p></div></a>`).join('')}</div>`).join('')}
 $('#logf').addEventListener('submit',e=>{e.preventDefault();const n=$('#logName').value.trim()||'Outside test',p=Math.round(+$('#logPct').value);if(!(p>=0&&p<=100)){$('#logMsg').textContent='Enter a score from 0 to 100.';return}
  S.exams.push({t:Date.now(),mode:'ext',name:n.slice(0,60),n:100,c:p,dom:null,secs:0});save();$('#logName').value='';$('#logPct').value='';$('#logMsg').textContent='Saved: '+n+' at '+p+'%. It now appears in Recent scores.'});
 

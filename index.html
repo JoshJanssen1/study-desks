@@ -199,13 +199,14 @@ svg text{fill:var(--ink);font-family:Literata,Georgia,serif}
 </div></section>
 
 <style>
-.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}.links a{color:inherit;text-decoration:none;display:block;height:100%}.links .panel{height:100%;border:1px solid transparent}.links a:hover .panel{border-color:var(--blue)}
+.lcat{margin:28px 0 0;color:var(--blue)}.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:20px}.links a{color:inherit;text-decoration:none;display:block;height:100%}.links .panel{height:100%;border:1px solid transparent}.links a:hover .panel{border-color:var(--blue)}
 .links h3{color:var(--blue)}
 </style>
 <section id="v-resources" hidden><div class="wrap">
-<h2>More practice, outside this app</h2>
-<p class="mute">SY0-801 practice from other sites. Their questions stay on their sites; this app’s questions are original. Use outside tests as extra mock exams, and log the score below so it shows up in your history.</p>
-<div class="links" id="links"></div>
+<h2>Study materials</h2>
+<p class="mute">Courses, books and practice tests for SY0-801, gathered December 2026. Prices change often, especially on Udemy. Outside practice tests make good extra mock exams: log your scores below so they count in your history.</p>
+<div class="panel" style="margin-top:16px"><h3>Suggested study combo</h3><p class="mute small" style="margin-top:0">One video course, one book and lots of practice is enough. More resources mostly add overlap.</p><ol class="advice"><li>Print the SY0-801 objectives and tick topics off as you go.</li><li>Watch the Dion course, or Professor Messer for free plus the AI-threats material from a book.</li><li>Read one book alongside it: Ian Neil now, or Sybex when it ships.</li><li>Use this desk daily: flashcards, spaced review and your timeline.</li><li>Take the Mastery Exam Prep diagnostic early, then again in your last week.</li><li>Do every PBQ lab here and the Dion PBQ pack before exam week.</li></ol></div>
+<div id="links"></div>
 <div class="panel" style="margin-top:24px"><h3>Log an outside test score</h3>
 <form id="logf" class="row"><input id="logName" placeholder="Test name, e.g. FlashGenius quick start" aria-label="Test name" style="flex:2 1 220px"><input id="logPct" type="number" min="0" max="100" placeholder="Score %" aria-label="Score percent" style="flex:1 1 100px"><button class="pri" type="submit">Save score</button></form>
 <p class="mute small" id="logMsg"></p></div>

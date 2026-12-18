@@ -186,12 +186,25 @@ const DG=[
 function flow(a){return `<div class="flow">${a.map(([t,s])=>`<div><b>${t}</b><span>${s}</span></div>`).join('<div class="ar" aria-hidden="true">→</div>')}</div>`}
 
 const L=[
-["https://www.comptia.org/en/certifications/security/v8/","CompTIA Security+ V8 page","Official SY0-801 exam details: up to 90 questions, 90 minutes, 750 to pass, and the five domains with their weights."],
-["https://lecbyo.files.cmp.optimizely.com/download/77f3bd3223ac11f180820e495f189928","SY0-801 exam objectives (PDF)","CompTIA’s full objectives list. Use it as your checklist: every bullet is fair game."],
-["https://www.comptia.org/en/resources/certmaster-training/practice/","CompTIA CertMaster Practice","CompTIA’s own adaptive practice and timed exams (paid)."],
-["https://flashgenius.net/sample-tests/comptia-security/sy0-801/quick-start","FlashGenius SY0-801 quick start","Free 10-question SY0-801 test across all five domains, including AI threats. No signup."],
-["https://masteryexamprep-com.pages.dev/exams/comptia/sy0-801/","Mastery Exam Prep diagnostic","A free 90-question SY0-801 diagnostic exam with explanations."],
-["https://trainingcamp.com/practice-tests/","Training Camp practice tests","Free 50-question SY0-801 test, paced like the exam, with a score by domain."],
-["https://www.certcrush.app/courses/comptia-security-sy0-801","CertCrush SY0-801 sample","Free sample questions and timed practice; full access is paid."]
+["https://www.comptia.org/en/certifications/security/v8/","CompTIA Security+ V8 page","Official SY0-801 exam details: up to 90 questions, 90 minutes, 750 to pass, and the five domains with their weights.","Official CompTIA","Free"],
+["https://lecbyo.files.cmp.optimizely.com/download/77f3bd3223ac11f180820e495f189928","SY0-801 exam objectives (PDF)","CompTIA’s full objectives list. Print it and tick topics off as you go: every bullet is fair game.","Official CompTIA","Free"],
+["https://www.comptia.org/en/resources/certmaster-training/practice/","CompTIA CertMaster Practice","CompTIA’s own adaptive practice questions and timed exams.","Official CompTIA","Paid"],
+["https://app.stationx.net/comptia/security-plus-v8","CertMaster Learn and Labs (via StationX)","CompTIA’s official course and browser labs, sold by an authorized partner. About $509 for the course, $169 for labs alone.","Official CompTIA","Paid"],
+["https://www.udemy.com/securityplus","Dion Training: Security+ (SY0-801) Complete Course","The most complete SY0-801 video course right now: 28 hours of video, a study guide, quizzes and a full practice exam.","Video courses","Paid, often on sale"],
+["https://www.udemy.com/course/comptia-security-plus-complete-course/","Security+ V8 (SY0-801) Complete Course 2026","All 27 objectives, 11 PBQ walkthroughs and 2 practice exams.","Video courses","Paid"],
+["https://www.professormesser.com/security-plus/sy0-701/sy0-701-video/sy0-701-comptia-security-plus-course/","Professor Messer’s Security+ course","121 free videos plus study group replays. It’s the SY0-701 version, so skip what isn’t in the SY0-801 objectives and learn AI threats elsewhere.","Video courses","Free"],
+["https://www.udemy.com/course/comptia-security-sy0-801-training-guide/","SY0-801 Training Guide: Domain 1","Free course on General Security Concepts only (16% of the exam).","Video courses","Free"],
+["https://simeononsecurity.com/security-plus-sy0-801-start/","Simeon on Security: SY0-801 course","Written lessons linked to the objectives, plus a practice bank.","Video courses","Free"],
+["https://www.oreilly.com/library/view/comptia-r-security-r-sy0-801/9781808087554/","Ian Neil: Security+ SY0-801 Certification Guide","Packt, 4th ed., September 2026. A chapter per objective, 3 mock exams, 500+ questions and a 12% exam voucher discount. The strongest SY0-801 book available now.","Books","Paid"],
+["https://www.ecampus.com/comptia-security-study-guide-exam-sy0801/bk/9781394434305&pos=2","Sybex: Security+ Study Guide, Exam SY0-801","Mike Chapple’s long-running guide (ISBN 9781394434305). The Sybex kit was on pre-order for January 2027, so check stock.","Books","Paid"],
+["https://app.stationx.net/articles/best-comptia-security-plus-books","Get Certified Get Ahead (SY0-801) and other books","StationX’s roundup of Security+ books, with which ones have SY0-801 editions in stock.","Books","Paid"],
+["https://leanpub.com/security-sy0","SY0-801 Complete Learning Guide (Leanpub)","Unofficial e-book with full coverage of the new AI-threats objective and knowledge checks.","Books","Paid"],
+["https://masteryexamprep-com.pages.dev/exams/comptia/sy0-801/","Mastery Exam Prep diagnostic","A free 90-question SY0-801 diagnostic with explanations. Take it early, then again in your last week.","Practice tests","Free"],
+["https://trainingcamp.com/practice-tests/","Training Camp practice test","Free 50-question SY0-801 test, paced like the exam, with a score by domain.","Practice tests","Free"],
+["https://flashgenius.net/sample-tests/comptia-security/sy0-801/quick-start","FlashGenius quick start","Free 10-question test across all five domains, including AI threats. No signup.","Practice tests","Free"],
+["https://www.certcrush.app/courses/comptia-security-sy0-801","CertCrush SY0-801 sample","Free sample questions and timed practice; full access is paid.","Practice tests","Free sample"],
+["https://www.diontraining.com/pages/security-801-downloadable-resources","Dion Training PBQ mini-pack","3 free performance-based questions to test your PBQ readiness, plus discounted full practice exams.","Practice tests","Free / paid"],
+["https://www.udemy.com/course/comptia-security-plus-v8-sy0-801-practice-tests/","Practice tests by John Swartz (Boson founder)","6 tests, 300 scenario questions with explanations.","Practice tests","Paid"]
 ];
+const LCAT=["Official CompTIA","Video courses","Books","Practice tests"];
 
