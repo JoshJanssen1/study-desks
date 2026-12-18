@@ -201,6 +201,36 @@ document.addEventListener('change',e=>{const t=e.target;
  else if(t.id==='mins'){S.mins=+t.value;save();planView()}
  else if(t.dataset.act==='ptick'){if(t.checked)S.plan[t.dataset.v]=1;else delete S.plan[t.dataset.v];save()}});
 
+
+// ---------- backup & restore ----------
+const BKAPP='secplus-desk';
+const bkJSON=()=>JSON.stringify({app:BKAPP,v:1,saved:Date.now(),state:S});
+const toCode=t=>btoa(unescape(encodeURIComponent(t)));
+const fromCode=c=>decodeURIComponent(escape(atob(c.replace(/\s+/g,''))));
+function bkMsg(h){$('#bkOut').innerHTML=h}
+function bkParse(txt){let o;try{o=JSON.parse(txt)}catch(e){try{o=JSON.parse(fromCode(txt))}catch(e2){return null}}
+ if(!o||o.app!==BKAPP||!o.state||typeof o.state!=='object')return null;return o}
+let bkPending=null,bkAt=0;
+function bkRestore(o,btn){const st=o.state,n=Object.values(st.qs||{}).reduce((a,s)=>a+(s.n||0),0);
+ if(btn&&(!bkPending||bkPending!==o||Date.now()-bkAt>6000)){bkPending=o;bkAt=Date.now();
+  bkMsg(`<p>Backup from <b>${esc(new Date(o.saved||Date.now()).toLocaleString())}</b>: ${n} answers, ${(st.exams||[]).length} tests. This replaces the progress in this browser.</p><div class="row" style="margin-top:10px"><button class="sec" data-act="bkconfirm">Replace my progress</button><button data-act="bkcancel">Cancel</button></div>`);return}
+ S=Object.assign(blank(),JSON.parse(JSON.stringify(st)));save();bkPending=null;home();bkMsg('<p><b>Progress restored.</b> Your scores, flashcards and study plan are back.</p>')}
+async function bkCopy(){const code=toCode(bkJSON());
+ bkMsg(`<textarea id="bkCode" readonly aria-label="Backup code">${esc(code)}</textarea><p class="small mute" id="bkCopied">Copying…</p>`);
+ const t=$('#bkCode');try{await navigator.clipboard.writeText(code);$('#bkCopied').textContent='Copied. Paste it somewhere safe, or into “Paste a backup code” on your other device.'}catch(e){t.focus();t.select();$('#bkCopied').textContent='Select all of the code above and copy it.'}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='bkdl'){const blob=new Blob([bkJSON()],{type:'application/json'}),u=URL.createObjectURL(blob),l=document.createElement('a');const d=new Date();
+  l.href=u;l.download=`secplus-progress-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+  bkMsg('<p>Backup downloaded. To restore it, open this site on any device and choose <b>Restore from file</b>.</p>')}
+ else if(a==='bkcode')bkCopy();
+ else if(a==='bkfile')$('#bkFile').click();
+ else if(a==='bkpaste')bkMsg('<textarea id="bkIn" placeholder="Paste your backup code here" aria-label="Backup code to restore"></textarea><div class="row" style="margin-top:10px"><button class="pri" data-act="bkload">Restore</button></div>');
+ else if(a==='bkload'){const o=bkParse(($('#bkIn')||{}).value||'');if(!o){bkMsg('<p style="color:var(--red)">That code didn’t work. Make sure you copied the whole thing.</p>');return}bkRestore(o,true)}
+ else if(a==='bkconfirm'&&bkPending)bkRestore(bkPending,false);
+ else if(a==='bkcancel'){bkPending=null;bkMsg('')}
+});
+$('#bkFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const o=bkParse(await f.text());if(!o){bkMsg('<p style="color:var(--red)">That file isn’t a Security+ study desk backup.</p>');return}bkRestore(o,true)});
+
 // ---------- events & routing ----------
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled||b.getAttribute('aria-disabled')==='true')return;const a=b.dataset.act,v=b.dataset.v;
  if(a==='ptick')return;

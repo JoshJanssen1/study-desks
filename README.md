@@ -8,4 +8,4 @@ A free study app for the CompTIA Security+ SY0-801 (V8) exam.
 
 Plain static site with no build step and no login. Progress is saved in each visitor's browser (localStorage).
 
-Files: `index.html` (layout and styles), `data.js` (domains, glossary, labs, diagrams, links), `questions.js` (question bank; append only, since progress is stored by question index), `app.js` (app logic).
+Files: `index.html` (layout and styles), `data.js` (domains, glossary, labs, diagrams, links), `questions.js` and `questions2.js` (question bank; append only, since progress is stored by question index), `app.js` (app logic, backup and restore).

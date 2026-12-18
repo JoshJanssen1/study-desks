@@ -68,6 +68,11 @@ section{padding:28px 0 48px}
 .pset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:12px}.pset label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 @media(max-width:700px){.hero{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.phase div{font-size:11px;padding:6px}.phase div b{font-size:12px}}
 </style>
+<style>
+#bkOut textarea{width:100%;min-height:110px;margin-top:12px;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:inherit}
+#bkOut p{margin:10px 0 0}
+footer{border-top:1px solid var(--line);padding:24px 0 32px;margin-top:8px;font-size:14px;color:var(--mute)}footer a{color:var(--blue)}footer p{margin:0 0 6px}
+</style>
 <section id="v-home"><div class="wrap">
 <div class="hero">
 <div><div class="gauge" id="gauge"><div><strong id="ready">—</strong><span class="mute small">exam readiness</span></div></div>
@@ -81,6 +86,10 @@ section{padding:28px 0 48px}
 <div id="phases"></div><div id="plan"></div></div>
 <div class="cols"><div class="panel"><h3>What to study next</h3><ol class="advice" id="advice"></ol></div>
 <div class="panel"><h3>Recent scores</h3><div class="hist" id="hist"></div></div></div>
+<div class="panel" style="margin-top:20px" id="backup"><h3>Back up your progress</h3><p class="mute small" style="margin-top:0">Your progress is saved only in this browser. Save a backup to move it to another phone or computer, or to keep it safe if you clear your browser.</p>
+<div class="row"><button class="pri" data-act="bkdl">Download backup file</button><button data-act="bkcode">Copy backup code</button><button data-act="bkfile">Restore from file</button><button data-act="bkpaste">Paste a backup code</button></div>
+<input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden>
+<div id="bkOut"></div></div>
 </div></section>
 
 <style>
@@ -185,9 +194,11 @@ svg text{fill:var(--ink);font-family:Literata,Georgia,serif}
 <div class="panel" style="margin-top:16px"><h3>Avoid brain dumps</h3><p>Sites that sell or post “actual exam questions” are brain dumps. Using them breaks CompTIA’s candidate agreement, and CompTIA can revoke a certification over it. Stick to practice tests written to the objectives.</p></div>
 </div></section>
 </main>
+<footer><div class="wrap"><p>A free study resource built by <a href="https://ashandanchordigital.com" target="_blank" rel="noopener">Ash &amp; Anchor Digital</a>, a veteran-owned web design studio in New Braunfels, Texas.</p><p>Questions are original practice items written to the SY0-801 objectives. Not affiliated with or endorsed by CompTIA. Security+ is a trademark of CompTIA.</p></div></footer>
 
 <script src="data.js"></script>
 <script src="questions.js"></script>
+<script src="questions2.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
