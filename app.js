@@ -129,7 +129,7 @@ function icsDownload(){const t=icsText();const msg=$('#icsMsg');if(!t){if(msg)ms
  if(msg)msg.textContent='Calendar file downloaded. Open it to add your study sessions (with a 15-minute reminder) to your calendar. The plan follows your weakest domains today, so export again after a week or two to refresh it.'}
 
 function planView(){const dl=daysLeft(),cd=$('#countdown'),el=$('#plan'),ph=$('#phases');
- $('#exDate').value=S.examDate||'';$('#studyAt').value=S.studyAt||'19:00';$('#perWeek').value=String(S.perWeek||7);$('#mins').value=String(S.mins||60);
+ $('#exDate').value=S.examDate||'';{const sa=$('#studyAt');if(sa)sa.value=S.studyAt||'19:00'}$('#perWeek').value=String(S.perWeek||7);$('#mins').value=String(S.mins||60);
  if(dl==null){cd.textContent='';ph.innerHTML='';$('#planSum').textContent='';el.innerHTML='<p class="mute">Set your exam date to get a study timeline built around the days you have, your schedule and your weakest domains.</p>';return}
  cd.textContent=dl>1?dl+' days to your exam':dl===1?'Exam tomorrow':dl===0?'Exam day. You’ve got this.':'';
  if(dl<0){ph.innerHTML='';$('#planSum').textContent='';el.innerHTML='<p class="mute">That date has passed. Set your next exam date to rebuild the timeline.</p>';return}
