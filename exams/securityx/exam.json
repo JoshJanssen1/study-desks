@@ -1,0 +1,21 @@
+{
+ "id": "securityx",
+ "name": "SecurityX",
+ "code": "CAS-005",
+ "full": "CompTIA SecurityX CAS-005 (V5)",
+ "desc": "Free study app for the CompTIA SecurityX CAS-005 exam: tailored study timeline, practice exams, architecture and engineering labs, flashcards, diagrams and a cram sheet.",
+ "blurb": "Expert-level security: governance and risk, architecture, engineering and cryptography, and operations, with scenario labs.",
+ "band": "#8a5a00",
+ "bandDark": "#3a2600",
+ "mockN": 90,
+ "mockMin": 165,
+ "minPerQ": 1.8,
+ "startAdvice": "Start with the zero trust and cryptography diagrams, then work the SSO and OpenSSL labs: Security Engineering is the biggest domain at 31%.",
+ "scripts": [
+  "data.js",
+  "questions.js",
+  "questions3.js"
+ ],
+ "passFail": true,
+ "passPct": 80
+}

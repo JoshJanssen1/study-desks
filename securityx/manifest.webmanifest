@@ -1,0 +1,29 @@
+{
+ "name": "SecurityX Study Desk",
+ "short_name": "SecurityX",
+ "description": "Free study app for the CompTIA SecurityX CAS-005 exam: tailored study timeline, practice exams, architecture and engineering labs, flashcards, diagrams and a cram sheet.",
+ "id": "/securityx/",
+ "start_url": "/securityx/#home",
+ "scope": "/securityx/",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#8a5a00",
+ "icons": [
+  {
+   "src": "/icons/securityx-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/securityx-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/icons/securityx-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

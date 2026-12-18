@@ -2,7 +2,7 @@
 
 Free CompTIA exam prep from Ash & Anchor Digital. One shared engine, one content folder per exam.
 
-- `/` is the exam picker. Each exam lives at `/<id>/` (`/secplus/`, `/netplus/`, `/linuxplus/`, `/cysa/`, `/pentest/`).
+- `/` is the exam picker. Each exam lives at `/<id>/` (`/secplus/`, `/netplus/`, `/linuxplus/`, `/cysa/`, `/pentest/`, `/securityx/`).
 - Live at https://study-desks.vercel.app (Vercel project `study-desks`).
 - Lab types: `order`, `match`, `fw` (firewall rules), `place` (diagram placement), `logs` (flag lines), `cmd` (type the command or value).
 
